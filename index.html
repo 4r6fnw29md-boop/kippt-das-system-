@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kippt das System?</title>
+<style>
+/* VOICE: sachlich, neugierig, wie ein gutes Geografie-Arbeitsbuch
+   IDEA: ein Systemlabor – Karten legen, Pfeile ziehen, Störungen durchspielen
+   PICTURE: das Wirkungsgefüge selbst, groß, verschiebbar, mit wandernden ↑/↓-Signalen
+   COLOUR and TYPE: Waldgrün, Ozeanblau, Rost für den Menschen; Systemschrift (keine externen Fonts)
+   LAYOUT: Kopfband mit Navigation, darunter Werkbank: Grafik links, Werkzeugleiste rechts, unter 900px gestapelt */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f6f1,#121814);--paper:light-dark(#ffffff,#1a221d);--ink:light-dark(#15231b,#e6ece7);--muted:light-dark(#53625a,#a2b0a7);
+--line:light-dark(#cdd6cf,#334038);--forest:light-dark(#2f6b3a,#7cc48a);--forestbg:light-dark(#e3f1e3,#1f3424);
+--sea:light-dark(#1f5f99,#7fb3e6);--seabg:light-dark(#e3eef8,#18293a);--rust:light-dark(#b3362c,#ec8c80);--rustbg:light-dark(#f8e5e2,#3a2220);
+--ochre:light-dark(#b7781a,#e7b45c);--ochrebg:light-dark(#fbf1dd,#352a15);--node:light-dark(#f7f7f2,#202923);--head:light-dark(#173a20,#0d1a11)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--sea)}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(22px,2.6vw,30px)}h3{font-size:18px}
+p{margin:0 0 .7em}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1280px;margin:0 auto}
+header{background:var(--head);color:#eef4ef}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+header p{color:#c4d6c8;max-width:62ch;margin:0}
+.thermo{display:flex;align-items:center;gap:12px;background:#ffffff14;border-radius:12px;padding:10px 14px}
+.thermo b{font-size:30px;line-height:1}.thermo span{font-size:13px;color:#c4d6c8;max-width:22ch}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav a{flex:none;padding:14px 16px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--forest)}
+section[data-view]{display:none}section[data-view].on{display:block}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}header .wrap{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel+.panel{margin-top:14px}
+.stagebox{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stagehead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.stage{overflow-x:auto;touch-action:pan-x pan-y}
+.stage svg{display:block;width:100%;min-width:720px;height:auto;user-select:none;-webkit-user-select:none}
+.cases{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--forest)}
+.btn[aria-pressed=true],.btn.pri{background:var(--forest);border-color:var(--forest);color:light-dark(#fff,#0d1a11)}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+.casebtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 14px;line-height:1.25}
+.casebtn small{font-weight:400;font-size:13px;opacity:.85}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid}
+.lk{background:var(--seabg);border-color:var(--sea)!important}.lg{background:var(--node);border-color:var(--muted)!important}.ls{background:var(--forestbg);border-color:var(--forest)!important}.lm{background:var(--rustbg);border-color:var(--rust)!important}
+.kv{font-size:13px;color:var(--muted);text-transform:none;margin-bottom:4px;font-weight:600}
+.info h3{margin-bottom:6px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;margin-right:6px}
+.chip.R{background:var(--rustbg);color:var(--rust)}.chip.B{background:var(--seabg);color:var(--sea)}.chip.Q{background:var(--ochrebg);color:var(--ochre)}
+.loopbtn{display:flex;gap:6px;align-items:flex-start;width:100%;text-align:left;font-weight:400;font-size:14px;margin-bottom:6px}
+.log{max-height:220px;overflow:auto;font-size:14px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.log div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+details{border-top:1px solid var(--line);padding:8px 0}details summary{cursor:pointer;font-weight:600;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.note{font-size:13px;color:var(--muted)}
+/* SVG */
+.nd{cursor:grab}.nd rect{fill:var(--node);stroke:var(--muted);stroke-width:1.5}
+.nd text{font-size:15px;font-weight:650;fill:var(--ink);pointer-events:none}
+.t-k rect{fill:var(--seabg);stroke:var(--sea)}.t-s rect{fill:var(--forestbg);stroke:var(--forest);stroke-width:2.6}.t-m rect{fill:var(--rustbg);stroke:var(--rust)}
+.nd.sel rect{stroke:var(--ochre);stroke-width:4}
+.nd.dim,.ed.dim{opacity:.18}
+.ed{cursor:pointer}.ed .hit{fill:none;stroke:transparent;stroke-width:18}
+.ed .ln{fill:none;stroke-width:2.2}
+.ed.pl .ln{stroke:var(--ink)}.ed.mi .ln{stroke:var(--sea);stroke-dasharray:8 5}.ed.qu .ln{stroke:var(--muted);stroke-dasharray:2 5}
+.ah-pl{fill:var(--ink)}.ah-mi{fill:var(--sea)}.ah-qu{fill:var(--muted)}.ah-act{fill:var(--ochre)}
+.ed circle{fill:var(--paper);stroke-width:1.5}.ed.pl circle{stroke:var(--ink)}.ed.mi circle{stroke:var(--sea)}.ed.qu circle{stroke:var(--muted)}
+.ed text{font-size:17px;font-weight:800;fill:var(--ink)}.ed.mi text{fill:var(--sea)}
+.ed.sel .ln,.ed.act .ln{stroke:var(--ochre);stroke-width:4}
+.ed.act .ln{stroke-dasharray:10 6;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+@media(prefers-reduced-motion:reduce){.ed.act .ln{animation:none}}
+.badge circle{stroke:var(--paper);stroke-width:2}.badge text{font-size:16px;font-weight:800;fill:#fff}
+.up circle{fill:var(--rust)}.dn circle{fill:var(--sea)}.pm circle{fill:var(--ochre)}.q0 circle{fill:var(--muted)}
+.ed.gw .ln{stroke:var(--ink)}.ed.gw2 .ln{stroke:var(--ink);stroke-dasharray:9 6}.ed.gw3 .ln{stroke:var(--muted);stroke-dasharray:2 6}
+/* Thermometer */
+.tscale{position:relative;height:70px;margin:26px 6px 4px}
+.tbar{position:absolute;left:0;right:0;top:20px;height:16px;border-radius:9px;background:linear-gradient(90deg,#f1d9a7,#e9a15b,#c8452d,#7d1d1d)}
+.tmark{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--ink)}
+.tnow{border-left-style:solid;border-color:var(--ochre)}
+.tticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+input[type=range]{width:100%;height:44px;accent-color:var(--rust)}
+.sys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.sys>div{border-radius:12px;padding:10px 12px;border:1px solid var(--line);background:var(--paper)}
+.sys .st{font-weight:800}.st.ok{color:var(--forest)}.st.risk{color:var(--ochre)}.st.over{color:var(--rust)}
+/* Werkstatt */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;padding:6px 12px;background:var(--paper);cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+input[type=text],textarea,select{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--paper);font-size:16px;min-height:44px}
+textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.hint{background:var(--ochrebg);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+/* Beurteilen */
+.fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.fcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.fcard q{display:block;font-weight:700;font-size:18px;quotes:none;margin-bottom:10px}
+.fcard .fb{margin-top:10px;font-size:14px;display:none}.fcard.done .fb{display:block}
+.fb b.ok{color:var(--forest)}.fb b.no{color:var(--rust)}
+.matrix td,.matrix th{padding:8px 6px}.matrix select{min-height:40px;padding:4px 6px}
+.res{display:grid;gap:8px;margin-top:12px}.res .bar{height:28px;border-radius:8px;background:var(--forest);color:light-dark(#fff,#0d1a11);font-weight:700;padding:3px 10px;white-space:nowrap;min-width:fit-content}
+footer{background:var(--head);color:#c4d6c8;font-size:14px}footer a{color:#cfe6d4}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+@media(max-width:600px){table{font-size:13px}.cases{display:grid;grid-template-columns:1fr 1fr}.casebtn small{display:none}}
+.swipe{display:none}@media(max-width:760px){.swipe{display:block}}
+.tband{position:absolute;top:14px;height:28px;background:#7d1d1d33;border-left:2px dashed var(--ink);border-right:2px dashed var(--ink)}
+.tband span,.tmark span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap}
+</style></head><body>
+<header class="band"><div class="wrap">
+ <div><p style="font-weight:700;color:#9fd1aa;margin-bottom:6px">Geografie · Klimawandel und Geoökosysteme</p>
+ <h1>Kippt das System?</h1>
+ <p>Untersuchen Sie vier Geoökosysteme als Wirkungsgefüge: Schleifen finden, Störungen durchspielen, Fernwirkungen verfolgen – und am Ende begründet urteilen.</p></div>
+ <div class="thermo" aria-label="Globale Erwärmung 2025"><b>1,47&nbsp;°C</b><span>globale Erwärmung 2025 gegenüber 1850–1900 (Copernicus)</span></div>
+</div></header>
+<nav aria-label="Bereiche"><div class="wrap">
+ <a href="#faelle">1 · Fallräume</a><a href="#vernetzung">2 · Vernetzung</a><a href="#werkstatt">3 · Werkstatt</a><a href="#beurteilen">4 · Beurteilen</a><a href="#info">Info</a>
+</div></nav>
+
+<main>
+<!-- 1 FALLRÄUME -->
+<section data-view="faelle" class="band"><div class="wrap">
+ <div class="cases" id="cases" role="group" aria-label="Fallraum wählen"></div>
+ <div class="bench">
+  <div>
+   <div class="stagebox">
+    <div class="stagehead"><div><b id="caseTitle"></b><div class="note" id="caseRaum"></div></div>
+     <div class="row"><button class="btn sm" id="resetLayout">Anordnung zurücksetzen</button></div></div>
+    <div class="stage" id="stage"></div><p class="note swipe" style="padding:6px 14px 0;margin:0">Grafik seitlich wischen, um alles zu sehen.</p>
+    <div class="stagehead" style="border-top:1px solid var(--line);border-bottom:0"><div class="legend"><span><i class="lk"></i>Klimaantrieb, Zirkulation</span><span><i class="lg"></i>Geofaktor, Zustand</span><span><i class="ls"></i>Schlüsselelement</span><span><i class="lm"></i>menschlicher Eingriff</span><span>— „+“ gleichsinnig</span><span style="color:var(--sea)">- - „–“ gegensinnig</span><span>··· „?“ unsicher</span></div></div>
+   </div>
+   <p class="note" style="margin-top:8px">Karten lassen sich verschieben. Ein Klick auf eine Karte oder einen Pfeil zeigt die Erklärung.</p>
+  </div>
+  <aside>
+   <div class="panel info" id="infoPanel" aria-live="polite"></div>
+   <div class="panel">
+    <h3>Störung simulieren</h3>
+    <p class="note">Wählen Sie ein Element und eine Richtung. Das Signal wandert Schritt für Schritt über die Pfeile.</p>
+    <div class="row" style="margin-bottom:8px"><select id="simNode" aria-label="Startelement" style="flex:1 1 160px"></select>
+     <div class="seg" role="group" aria-label="Richtung"><button id="simUp" aria-pressed="true">steigt ↑</button><button id="simDn" aria-pressed="false">sinkt ↓</button></div></div>
+    <div class="row"><button class="btn pri sm" id="simStep">Nächster Schritt</button><button class="btn sm" id="simAll">Alle Schritte</button><button class="btn sm" id="simReset">Zurücksetzen</button></div>
+    <div class="log" id="simLog"></div>
+   </div>
+   <div class="panel"><h3>Rückkopplungsschleifen</h3><p class="note">Vorzeichenregel: gerade Zahl an „–“ = verstärkend (R), ungerade = ausgleichend (B).</p><div id="loopList"></div><button class="btn sm" id="loopsHide" style="margin-top:4px">Hervorhebung aufheben</button></div>
+  </aside>
+ </div>
+ <div class="cols" style="margin-top:20px">
+  <div class="panel"><h3>Daten und Befunde</h3><table id="caseData"></table><p class="note" style="margin-top:8px" id="caseSchwelle"></p></div>
+  <div class="panel"><h3>Aufträge</h3><div id="caseTasks"></div></div>
+  <div class="panel"><h3>Hintergrund</h3><div id="caseText"></div></div>
+ </div>
+</div></section>
+
+<!-- 2 VERNETZUNG -->
+<section data-view="vernetzung" class="band"><div class="wrap">
+ <h2>Wie hängen die Systeme zusammen?</h2>
+ <p style="max-width:70ch">Die vier Fälle sind über Zirkulationssysteme und die globale Erwärmung verbunden. Durchgezogene Pfeile sind gut belegt, gestrichelte wahrscheinlich, gepunktete umstritten. Klicken Sie auf einen Pfeil.</p>
+ <div class="bench">
+  <div class="stagebox"><div class="stage" id="netStage"></div></div>
+  <aside><div class="panel info" id="netInfo" aria-live="polite"><h3>Fernwirkungen</h3><p>Wählen Sie einen Pfeil oder ein Element aus.</p><p class="note">Leitfrage: Welches Zirkulationssystem verknüpft die meisten Fälle – und wo schließt sich eine globale Rückkopplung?</p></div></aside>
+ </div>
+ <div class="panel" style="margin-top:20px">
+  <h3>Kipppunkt-Thermometer</h3>
+  <p class="note">Bewegen Sie den Regler: Welche Systeme geraten bei welcher globalen Erwärmung über ihre Schwelle? Bandbreiten zeigen die Unsicherheit der Forschung.</p>
+  <label for="tempR" class="kv">Globale Erwärmung gegenüber vorindustriell: <b id="tempV" style="color:var(--ink)">1,5 °C</b></label>
+  <input type="range" id="tempR" min="1" max="4" step="0.1" value="1.5">
+  <div class="tscale" id="tscale"><div class="tbar"></div></div>
+  <div class="tticks"><span>1 °C</span><span>2 °C</span><span>3 °C</span><span>4 °C</span></div>
+  <div class="sys" id="sysCards"></div>
+  <p class="note" style="margin-top:10px">Didaktisch vereinfachtes Modell. Für die Himalaya-Gletscher gibt es keinen abrupten Kipppunkt; die Angaben beschreiben den erwarteten Eisverlust bis 2100.</p>
+ </div>
+</div></section>
+
+<!-- 3 WERKSTATT -->
+<section data-view="werkstatt" class="band"><div class="wrap">
+ <h2>Werkstatt: Eigenes Wirkungsgefüge legen</h2>
+ <p style="max-width:72ch">Laden Sie die Legekarten eines Falls oder beginnen Sie leer. Ziehen Sie Pfeile, vergeben Sie Vorzeichen – die Schleifen werden automatisch erkannt. Mit „Prüfen“ vergleichen Sie Ihre Lösung mit einem Mustergefüge.</p>
+ <div class="panel" style="margin-bottom:14px">
+  <div class="tools">
+   <select id="wsTpl" aria-label="Vorlage"><option value="">Leere Fläche</option></select>
+   <button class="btn sm" id="wsLoad">Vorlage laden</button>
+   <span style="flex:1"></span>
+   <input type="text" id="wsText" placeholder="Neue Karte, z. B. Bodenerosion" aria-label="Text der neuen Karte" style="flex:1 1 200px">
+   <select id="wsType" aria-label="Kartentyp"><option value="g">Geofaktor</option><option value="k">Klimaantrieb</option><option value="s">Schlüsselelement</option><option value="m">Mensch</option></select>
+   <button class="btn sm" id="wsAdd">Karte hinzufügen</button>
+  </div>
+  <div class="tools" style="margin-top:10px">
+   <span class="kv" style="margin:0">Modus</span>
+   <div class="seg" role="group" aria-label="Modus"><button data-mode="move" aria-pressed="true">Verschieben</button><button data-mode="link" aria-pressed="false">Pfeil ziehen</button><button data-mode="del" aria-pressed="false">Löschen</button></div>
+   <span class="kv" style="margin:0 0 0 8px">Vorzeichen</span>
+   <div class="seg" role="group" aria-label="Vorzeichen neuer Pfeile"><button data-pol="+" aria-pressed="true">+</button><button data-pol="-" aria-pressed="false">–</button><button data-pol="?" aria-pressed="false">?</button></div>
+   <span style="flex:1"></span>
+   <button class="btn sm" id="wsUndo">Rückgängig</button>
+   <button class="btn sm pri" id="wsCheck">Prüfen</button>
+  </div>
+  <p class="note" id="wsHelp" style="margin:8px 0 0">Verschieben: Karten ziehen. Pfeil ziehen: erst Ursache, dann Wirkung antippen. Ein Klick auf einen vorhandenen Pfeil wechselt sein Vorzeichen.</p>
+ </div>
+ <div class="bench">
+  <div class="stagebox"><div class="stage" id="wsStage"></div></div>
+  <aside>
+   <div class="panel"><h3>Erkannte Schleifen</h3><div id="wsLoops"><p class="note">Noch keine geschlossene Schleife.</p></div></div>
+   <div class="panel" id="wsResult" hidden></div>
+   <div class="panel"><h3>Sichern und teilen</h3><p class="note">Diese Seite speichert nichts. Kopieren Sie den Code oder laden Sie ihn als Datei herunter, um später weiterzuarbeiten.</p>
+    <div class="row"><button class="btn sm" id="wsExport">Code anzeigen</button><button class="btn sm" id="wsCopy">Kopieren</button><button class="btn sm" id="wsDl">Herunterladen</button></div>
+    <textarea id="wsCode" aria-label="Code des Wirkungsgefüges" style="margin-top:8px" placeholder="Hier einen gesicherten Code einfügen …"></textarea>
+    <button class="btn sm" id="wsImport" style="margin-top:6px">Code laden</button><span class="note" id="wsMsg" style="margin-left:8px"></span></div>
+  </aside>
+ </div>
+</div></section>
+
+<!-- 4 BEURTEILEN -->
+<section data-view="beurteilen" class="band"><div class="wrap">
+ <h2>Faktencheck: Stimmt das?</h2>
+ <p style="max-width:70ch">Ordnen Sie jede Aussage ein. Überlegen Sie zuerst ein Fachargument aus einem der Fallräume, dann prüfen Sie.</p>
+ <div class="fc" id="fc"></div>
+ <p id="fcScore" class="note" style="margin-top:10px"></p>
+ <h2 style="margin-top:36px">Urteilsraster: Wildnis oder Waldumbau?</h2>
+ <p style="max-width:72ch"><b>Streitfrage:</b> Soll man die Kahlflächen im Thüringer Wald sich selbst überlassen oder aktiv zum klimastabilen Mischwald umbauen? Gewichten Sie die Kriterien (Werturteil) und bewerten Sie die Optionen fachlich (Sachurteil).</p>
+ <div class="bench">
+  <div class="panel" style="overflow-x:auto"><table class="matrix" id="matrix"></table></div>
+  <aside><div class="panel"><h3>Ergebnis</h3><div class="res" id="matRes"></div>
+   <p class="note" style="margin-top:10px">Das Raster ersetzt kein Urteil. Es macht sichtbar, wie Ihre Gewichtung das Ergebnis bestimmt. Ändern Sie eine Gewichtung und beobachten Sie, ob das Ergebnis kippt.</p>
+   <label class="kv" for="sach">Mein Sachurteil</label><textarea id="sach" style="font-family:inherit;font-size:15px" placeholder="Fachlich spricht für … , weil …"></textarea>
+   <label class="kv" for="wert" style="margin-top:8px;display:block">Mein Werturteil</label><textarea id="wert" style="font-family:inherit;font-size:15px" placeholder="Mir ist wichtiger, dass … , deshalb …"></textarea>
+  </div></aside>
+ </div>
+</div></section>
+
+<!-- INFO -->
+<section data-view="info" class="band"><div class="wrap cols">
+ <div><h2>Für Schülerinnen und Schüler</h2><p>Diese Seite ergänzt das Arbeitsmaterial „Kippt das System?“. Sie funktioniert in jedem aktuellen Browser, auch ohne Internetverbindung, auf Computer, Tablet und Smartphone.</p><p>Ein Wirkungsgefüge ist ein Modell: Es vereinfacht. Prüfen Sie immer, was es zeigt und was es weglässt.</p></div>
+ <div><h2>Datenschutz</h2><p>Diese Seite lädt keine externen Inhalte (keine Schriften, Skripte oder Bilder von anderen Servern), setzt keine Cookies, nutzt keinen lokalen Browserspeicher und überträgt keine Eingaben. Alles, was Sie eingeben, bleibt in diesem Browserfenster und ist beim Schließen gelöscht.</p></div>
+ <div><h2>Quellen</h2><ul id="srcList" style="padding-left:18px"></ul><p class="note">Alle Texte und Grafiken wurden für dieses Material eigens erstellt. Stand: November 2026.</p></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Kippt das System? · Lernumgebung zum Lernbereich „Klimawandel und Geoökosysteme“ (Geografie, Qualifikationsphase, erhöhtes Anforderungsniveau) · ohne Tracking, ohne Cookies, ohne externe Ressourcen</div></footer>
+
+<script>
+// Gemeinsames Datenmodell: Wirkungsgefüge "Kippt das System?"
+// Typen: k = Klimaantrieb/Zirkulation, g = Geofaktor/Zustand, s = Schlüsselelement, m = menschlicher Eingriff
+// Kanten: p = "+" (gleichsinnig), "-" (gegensinnig), "?" (unsicher / umstritten)
+const FAELLE = [
+{
+ id: "A", kurz: "Amazonien", titel: "Der Regenwald, der sich selbst bewässert",
+ raum: "Amazonien · immerfeuchte Tropen · global–regional",
+ zirk: "Passatzirkulation, Walker-Zirkulation, El Niño",
+ frage: "Kann der Regenwald sein eigenes Klima verlieren?",
+ nodes: [
+  {id:"a1", t:"Globale\nErwärmung", y:"k", x:0, r:2, i:"Anstieg der globalen Mitteltemperatur durch den verstärkten Treibhauseffekt. 2025 lag sie laut Copernicus 1,47 °C über dem vorindustriellen Niveau."},
+  {id:"a2", t:"El Niño /\nschwache Walker-Zirk.", y:"k", x:1, r:1, i:"Bei El Niño erwärmt sich der östliche Pazifik, die Walker-Zirkulation schwächt sich ab. Über Amazonien sinkt dann verstärkt Luft ab – es regnet weniger."},
+  {id:"a3", t:"Passat-Feuchtetransport\nvom Atlantik", y:"k", x:2, r:0, i:"Der Nordost- bzw. Südostpassat führt Wasserdampf vom Atlantik ins Amazonasbecken. Das ist die primäre Feuchtequelle."},
+  {id:"a4", t:"Niederschlag", y:"g", x:2, r:1, i:"Niederschlag im Becken. Ein erheblicher Teil stammt nicht direkt vom Atlantik, sondern aus über dem Wald verdunstetem Wasser (Niederschlagsrecycling)."},
+  {id:"a5", t:"Bodenfeuchte", y:"g", x:2, r:2, i:"Wasservorrat im Boden. Er puffert Trockenzeiten und speist die Transpiration der Bäume."},
+  {id:"a6", t:"Evapotranspiration\ndes Waldes", y:"s", x:3, r:1, i:"Bäume pumpen Bodenwasser über die Wurzeln in die Atmosphäre. Dieser Wasserdampf wird mit dem Passat weiter nach Westen getragen und regnet erneut ab („fliegende Flüsse“)."},
+  {id:"a7", t:"Waldbedeckung", y:"s", x:2, r:3, i:"Fläche intakten, geschlossenen Regenwalds. Sie entscheidet über Transpiration, Beschattung des Bodens und Kohlenstoffspeicherung."},
+  {id:"a8", t:"Rodung und\nBrandrodung", y:"m", x:3, r:3, i:"Umwandlung von Wald in Weide- und Ackerland (Rinderhaltung, Soja), oft durch Brandrodung. Fragmentierte Ränder trocknen zusätzlich aus."},
+  {id:"a9", t:"Dürre- und\nFeueranfälligkeit", y:"g", x:1, r:3, i:"Trockene Streu und ausgetrocknete Ränder brennen leicht. Regenwaldbäume sind nicht an Feuer angepasst und sterben schon bei Bodenfeuern."},
+  {id:"a10", t:"Kohlenstoff-\nspeicher Wald", y:"g", x:1, r:2, i:"Biomasse und Boden speichern große Mengen Kohlenstoff. Stirbt oder brennt der Wald, wird CO₂ frei."}
+ ],
+ edges: [
+  {f:"a3",to:"a4",p:"+",i:"Mehr Feuchtezufuhr durch den Passat → mehr Niederschlag."},
+  {f:"a2",to:"a4",p:"-",i:"Schwächere Walker-Zirkulation bei El Niño → Absinken über Amazonien → weniger Niederschlag (z. B. Dürren 2023/2024)."},
+  {f:"a4",to:"a5",p:"+",i:"Mehr Niederschlag → höhere Bodenfeuchte."},
+  {f:"a5",to:"a6",p:"+",i:"Mehr Bodenwasser → Bäume können mehr transpirieren."},
+  {f:"a6",to:"a4",p:"+",i:"Mehr Verdunstung → mehr recycelter Niederschlag weiter westlich."},
+  {f:"a7",to:"a6",p:"+",i:"Mehr Wald → mehr transpirierende Blattfläche."},
+  {f:"a7",to:"a5",p:"+",i:"Geschlossenes Kronendach beschattet den Boden und hält ihn feucht."},
+  {f:"a8",to:"a7",p:"-",i:"Mehr Rodung → weniger Waldbedeckung."},
+  {f:"a5",to:"a9",p:"-",i:"Feuchter Boden und feuchte Streu → geringe Feueranfälligkeit."},
+  {f:"a1",to:"a9",p:"+",i:"Höhere Temperaturen erhöhen die Verdunstungsnachfrage und verstärken Hitzedürren."},
+  {f:"a9",to:"a7",p:"-",i:"Feuer und Dürre töten Bäume → Waldverlust."},
+  {f:"a7",to:"a10",p:"+",i:"Mehr Wald → mehr gespeicherter Kohlenstoff."},
+  {f:"a10",to:"a1",p:"-",i:"Ein großer Kohlenstoffspeicher entzieht der Atmosphäre CO₂ und bremst die Erwärmung. Schrumpft er, wird CO₂ frei."}
+ ],
+ schwelle: "Kipppunkt Savannisierung: laut Global Tipping Points Report 2025 bei 1,5–2 °C globaler Erwärmung; durch Abholzung kann er früher erreicht werden.",
+ daten: [
+  ["Rio Negro, Pegel Manaus, 4.10.2024", "12,66 m – tiefster Stand seit Messbeginn 1902 (normal ca. 21 m)"],
+  ["Ursachen laut brasilianischen Behörden", "El Niño und Klimawandel; Dürren 2023 und 2024 in Folge"],
+  ["Kipppunkt (GTPR 2025)", "1,5–2 °C globale Erwärmung, durch Abholzung früher möglich"]
+ ],
+ text: [
+  "Das Amazonasbecken erhält seine Feuchte primär mit dem Passat vom Atlantik. Doch der Wald ist kein passiver Empfänger: Über die Transpiration gibt er einen großen Teil des Niederschlags wieder an die Atmosphäre ab. Dieser Wasserdampf wird nach Westen getragen und regnet dort erneut ab. Forschende sprechen von „fliegenden Flüssen“. Je weiter westlich, desto stärker hängt der Regen vom Wald selbst ab.",
+  "Diese Selbstbewässerung hat eine Kehrseite. Wird der Wald durch Rodung, Feuer oder Dürre kleiner, sinkt auch der recycelte Niederschlag. Die Trockenzeit wird länger, Bodenfeuer dringen in den Wald ein, weitere Bäume sterben. Ab einem Schwellenwert könnte sich großflächig ein neuer stabiler Zustand einstellen: eine degradierte Savanne, die sich auch bei Rückkehr der alten Bedingungen nicht wieder zu Regenwald entwickelt (Hysterese).",
+  "Zusätzlich wird Amazonien von der Walker-Zirkulation über dem Pazifik beeinflusst. Bei El Niño schwächt sie sich ab, über dem Amazonasbecken sinkt verstärkt Luft ab und es regnet weniger. In den Jahren 2023 und 2024 trafen El Niño und die globale Erwärmung zusammen. Der Rio Negro bei Manaus fiel im Oktober 2024 auf 12,66 m, den tiefsten Wert seit Beginn der Messungen 1902."
+ ],
+ auftraege: [
+  "Beschreiben Sie das Geoökosystem Amazoniens anhand der Geofaktoren Klima, Boden, Wasser und Vegetation (M1, Atlas).",
+  "Erklären Sie die Rolle der Passat- und der Walker-Zirkulation für den Niederschlag im Amazonasbecken.",
+  "Legen Sie mit den Legekarten ein Wirkungsgefüge. Kennzeichnen Sie das Niederschlagsrecycling als Schleife und bestimmen Sie deren Art (R oder B).",
+  "Erläutern Sie, an welchen Stellen der Mensch eingreift.",
+  "Beurteilen Sie, ob Amazonien einen Kipppunkt hat und wie sicher diese Aussage ist."
+ ]
+},
+{
+ id: "B", kurz: "Thüringer Wald", w: 1090, titel: "Der Brotbaum stürzt",
+ raum: "Thüringer Wald · Fichtenforst der Mittelgebirge · lokal",
+ zirk: "Westwindzirkulation, blockierende Hochdrucklagen",
+ frage: "Warum ist die Fichte im Thüringer Wald so verwundbar?",
+ nodes: [
+  {id:"b1", t:"Globale\nErwärmung", y:"k", x:0, r:0, i:"Anstieg der globalen Mitteltemperatur; in Mitteleuropa steigen Temperatur und Verdunstung besonders im Sommer."},
+  {id:"b2", t:"Blockadelagen /\ngestörte Westwinddrift", y:"k", x:1, r:0, i:"Stationäre Hochdruckgebiete blockieren die Westwinddrift, Tiefs mit Regen ziehen vorbei. Ob die Erwärmung solche Lagen häufiger macht, ist wissenschaftlich umstritten."},
+  {id:"b3", t:"Hitze und\nDürre", y:"g", x:2, r:0, i:"Trockenjahre 2018–2020 und 2022 mit hohen Temperaturen und geringem Niederschlag in der Vegetationsperiode."},
+  {id:"b4", t:"Wasserstress\nder Fichte", y:"g", x:3, r:0, i:"Die Fichte wurzelt flach. Trocknet der Oberboden aus, gerät sie schnell unter Wasserstress."},
+  {id:"b5", t:"Harzfluss\n(Abwehr)", y:"g", x:3, r:1, i:"Mit Harz wehrt die Fichte einbohrende Käfer ab. Bei Wassermangel sinkt der Harzdruck."},
+  {id:"b6", t:"Buchdrucker-\nPopulation", y:"s", x:2, r:1, i:"Der Buchdrucker (Ips typographus) brütet unter der Rinde. In warmen Jahren schafft er bis zu drei Generationen."},
+  {id:"b7", t:"Absterben,\nKahlfläche", y:"g", x:2, r:2, i:"Befallene Fichten sterben binnen Wochen. Es entstehen Kahlflächen; das Schadholz erreichte in Thüringen 2023 seinen Höhepunkt."},
+  {id:"b8", t:"Wärmeres\nBestandsklima", y:"g", x:3, r:2, i:"Offene Ränder und Kahlflächen heizen sich auf und trocknen aus. Benachbarte Bäume geraten stärker unter Stress."},
+  {id:"b9", t:"Fichten-\nMonokultur", y:"m", x:1, r:1, i:"Gleichaltrige Fichtenreinbestände, vielfach außerhalb des natürlichen Verbreitungsgebiets der Fichte angepflanzt."},
+  {id:"b11", t:"Borkenkäfer-\nmanagement", y:"m", x:1, r:2, i:"Befallene Bäume werden rasch gefällt und abtransportiert, bevor die nächste Käfergeneration ausfliegt."},
+  {id:"b10", t:"Waldumbau\nzum Mischwald", y:"m", x:0, r:2, i:"Umbau zu standortgerechten Mischwäldern, z. B. mit Buche, Eiche, Winterlinde oder Feldahorn."}
+ ],
+ edges: [
+  {f:"b1",to:"b2",p:"?",i:"Umstritten: Ob die Erwärmung (z. B. über eine schwächere Temperaturdifferenz zur Arktis) blockierende Lagen häufiger macht, ist nicht gesichert."},
+  {f:"b2",to:"b3",p:"+",i:"Blockadelagen bringen wochenlange Trockenheit und Hitze."},
+  {f:"b1",to:"b6",p:"+",i:"Wärmere Sommer → mehr Käfergenerationen pro Jahr."},
+  {f:"b3",to:"b4",p:"+",i:"Mehr Dürre → mehr Wasserstress."},
+  {f:"b4",to:"b5",p:"-",i:"Mehr Wasserstress → weniger Harzfluss."},
+  {f:"b5",to:"b6",p:"-",i:"Mehr Harzfluss → Käfer werden abgewehrt, Population wächst weniger."},
+  {f:"b9",to:"b6",p:"+",i:"Viel gleichartiges Brutmaterial auf großer Fläche → ideale Bedingungen für Massenvermehrung."},
+  {f:"b6",to:"b7",p:"+",i:"Mehr Käfer → mehr absterbende Bäume."},
+  {f:"b7",to:"b6",p:"+",i:"Frisch absterbende Bäume liefern weiteren Brutraum."},
+  {f:"b7",to:"b8",p:"+",i:"Mehr Kahlfläche → wärmeres, trockeneres Bestandsklima an den Rändern.", bend:0},
+  {f:"b8",to:"b4",p:"+",i:"Wärmeres Bestandsklima → mehr Wasserstress der verbliebenen Fichten.", bend:230},
+  {f:"b6",to:"b11",p:"+",i:"Mehr Befall → mehr Einsatz von Schadholzentnahme."},
+  {f:"b11",to:"b6",p:"-",i:"Schnelle Entnahme befallener Bäume → weniger Käfer."},
+  {f:"b10",to:"b9",p:"-",i:"Mehr Waldumbau → weniger Fichten-Reinbestand."}
+ ],
+ schwelle: "Kein globaler Kipppunkt, aber eine Schwellenüberschreitung: Ab mehreren Käfergenerationen pro Jahr und anhaltender Dürre bricht das künstliche Forstsystem großflächig zusammen.",
+ daten: [
+  ["Beginn der Kalamität in Thüringen", "2018, Höhepunkt 2023 (ThüringenForst)"],
+  ["Borkenkäfer-Schadholz Thüringen 2024", "knapp 3,5 Mio. Festmeter"],
+  ["Borkenkäfer-Schadholz Thüringen 2025", "rund 473.000 Festmeter"],
+  ["Fortpflanzung", "bei warmer Witterung bis zu drei Generationen pro Jahr"]
+ ],
+ text: [
+  "Die Fichte war über Jahrzehnte der „Brotbaum“ der Thüringer Forstwirtschaft. Sie wächst schnell, liefert gerades Bauholz und wurde deshalb auch dort angepflanzt, wo sie natürlicherweise kaum vorkäme. So entstanden große, gleichaltrige Reinbestände – ein menschengemachtes Ökosystem, das nur unter kühl-feuchten Bedingungen stabil ist.",
+  "Die Trockenjahre ab 2018 veränderten das. Hitzesommer unter blockierenden Hochdrucklagen ließen den Oberboden austrocknen. Die flach wurzelnde Fichte geriet unter Wasserstress, ihr Harzfluss sank. Damit verlor sie ihre wichtigste Abwehr gegen den Buchdrucker. Der Käfer vermehrte sich in den warmen Sommern in bis zu drei Generationen. Laut ThüringenForst begann die Kalamität 2018 und erreichte 2023 ihren Höhepunkt; 2024 fielen noch knapp 3,5 Millionen Festmeter Schadholz an, 2025 rund 473.000.",
+  "Der Rückgang hat mehrere Gründe: Viele anfällige Bestände sind bereits abgestorben, und das Borkenkäfermanagement der Waldbesitzer wirkt. Die Kahlflächen müssen nach Landeswaldgesetz wieder bewaldet werden. Offen ist, womit: mit gepflanztem Mischwald, mit natürlicher Wiederbewaldung oder mit einer Mischung aus beidem."
+ ],
+ auftraege: [
+  "Beschreiben Sie den Fichtenforst des Thüringer Waldes als Geoökosystem (M1, Atlas: Relief, Klima, Böden).",
+  "Erklären Sie, wie die Westwindzirkulation und blockierende Hochdrucklagen das Wetter in Thüringen steuern.",
+  "Legen Sie das Wirkungsgefüge. Finden Sie zwei verstärkende (R) und eine ausgleichende (B) Schleife.",
+  "Erläutern Sie, warum man von einem „menschengemachten“ Ökosystem sprechen kann.",
+  "Beurteilen Sie: Ist der Rückgang des Schadholzes seit 2024 ein Zeichen der Erholung?"
+ ]
+},
+{
+ id: "C", kurz: "Korallenriffe", titel: "Der erste gekippte Kipppunkt",
+ raum: "Warmwasser-Korallenriffe · tropische Meere · global",
+ zirk: "Ozeanische Zirkulation, marine Hitzewellen, El Niño",
+ frage: "Was bedeutet es, wenn ein Kipppunkt schon überschritten ist?",
+ nodes: [
+  {id:"c0", t:"CO₂-\nEmissionen", y:"m", x:0, r:0, i:"Verbrennung fossiler Energieträger und Landnutzungsänderungen."},
+  {id:"c1", t:"Globale\nErwärmung", y:"k", x:1, r:0, i:"Der Ozean nimmt den größten Teil der zusätzlichen Wärme auf."},
+  {id:"c2", t:"El Niño /\nmarine Hitzewelle", y:"k", x:2, r:0, i:"Natürliche Schwankung, die auf die Erwärmung aufsetzt und Meerestemperaturen in weiten Teilen der Tropen zusätzlich erhöht."},
+  {id:"c3", t:"Meeres-\ntemperatur", y:"g", x:1, r:1, i:"Riffkorallen leben nahe ihrer oberen Temperaturgrenze. Schon wenige Wochen über dem üblichen Sommermaximum lösen Bleiche aus."},
+  {id:"c4", t:"Korallenbleiche", y:"g", x:1, r:2, i:"Bei Hitzestress stoßen Korallen ihre symbiotischen Algen (Zooxanthellen) ab, die ihnen Farbe und den größten Teil ihrer Nahrung liefern."},
+  {id:"c5", t:"Lebende\nKorallenbedeckung", y:"s", x:2, r:2, i:"Anteil der Riffoberfläche, die von lebenden Korallen bedeckt ist. Sie bauen das Riff und bieten Lebensraum."},
+  {id:"c6", t:"Algen-\nbewuchs", y:"g", x:3, r:2, i:"Großalgen besiedeln abgestorbene Korallenflächen und verhindern, dass sich Korallenlarven ansiedeln."},
+  {id:"c7", t:"Pflanzenfresser\n(z. B. Papageifische)", y:"g", x:3, r:1, i:"Weidende Fische und Seeigel halten den Algenbewuchs kurz."},
+  {id:"c8", t:"Überfischung", y:"m", x:3, r:0, i:"Entnahme von Rifffischen, darunter der Pflanzenfresser."},
+  {id:"c9", t:"Nährstoffeintrag\n(Abwasser, Dünger)", y:"m", x:3, r:3, i:"Nährstoffe aus Landwirtschaft und Abwasser fördern das Algenwachstum."},
+  {id:"c10", t:"Ozean-\nversauerung", y:"g", x:0, r:2, i:"Gelöstes CO₂ senkt den pH-Wert und die Verfügbarkeit von Carbonat."},
+  {id:"c11", t:"Kalkbildung,\nRiffwachstum", y:"g", x:1, r:3, i:"Korallen bauen ihr Skelett aus Kalk (Aragonit). Weniger Carbonat bedeutet langsameres Wachstum und brüchigere Riffe."}
+ ],
+ edges: [
+  {f:"c0",to:"c1",p:"+",i:"Mehr CO₂ → stärkerer Treibhauseffekt → Erwärmung."},
+  {f:"c0",to:"c10",p:"+",i:"Mehr CO₂ in der Luft → mehr gelöstes CO₂ im Meer → Versauerung."},
+  {f:"c1",to:"c3",p:"+",i:"Erwärmung → höhere Meerestemperatur."},
+  {f:"c2",to:"c3",p:"+",i:"El Niño und marine Hitzewellen erhöhen die Temperatur zusätzlich."},
+  {f:"c3",to:"c4",p:"+",i:"Mehr Hitzestress → mehr Bleiche."},
+  {f:"c4",to:"c5",p:"-",i:"Anhaltende Bleiche → Korallen sterben → weniger lebende Bedeckung."},
+  {f:"c5",to:"c6",p:"-",i:"Lebende Korallen belegen die Fläche → weniger Platz für Algen."},
+  {f:"c6",to:"c5",p:"-",i:"Algen überwuchern das Substrat → Korallenlarven können sich nicht ansiedeln."},
+  {f:"c7",to:"c6",p:"-",i:"Mehr Pflanzenfresser → weniger Algen."},
+  {f:"c6",to:"c7",p:"+",i:"Mehr Algen → mehr Nahrung für Pflanzenfresser."},
+  {f:"c8",to:"c7",p:"-",i:"Überfischung → weniger Pflanzenfresser."},
+  {f:"c9",to:"c6",p:"+",i:"Mehr Nährstoffe → mehr Algenwachstum."},
+  {f:"c10",to:"c11",p:"-",i:"Versauerung → weniger Kalkbildung."},
+  {f:"c11",to:"c5",p:"+",i:"Bessere Kalkbildung → schnelleres Wachstum und Erholung der Korallen."}
+ ],
+ schwelle: "Laut Global Tipping Points Report 2025 liegt der Kipppunkt bei etwa 1,2 °C globaler Erwärmung – er gilt als bereits überschritten.",
+ daten: [
+  ["Kipppunkt Warmwasser-Korallenriffe (GTPR 2025)", "ca. 1,2 °C – der erste überschrittene Klima-Kipppunkt"],
+  ["Globale Erwärmung 2025 (Copernicus)", "1,47 °C; Mittel 2023–2025 erstmals über 1,5 °C"],
+  ["Abhängigkeit", "ein Viertel aller Meereslebewesen, fast eine Milliarde Menschen"],
+  ["Lokale Stellschrauben (GTPR 2025)", "weniger Überfischung und Nährstoffeintrag stärken die Widerstandskraft"]
+ ],
+ text: [
+  "Riffbildende Korallen leben in Symbiose mit einzelligen Algen, den Zooxanthellen. Sie liefern der Koralle durch Photosynthese den größten Teil ihrer Nahrung. Steigt die Wassertemperatur über Wochen über das übliche Sommermaximum, stößt die Koralle die Algen ab und wird weiß. Dauert der Hitzestress an, stirbt sie.",
+  "Ein Riff kann sich von einer Bleiche erholen, wenn genug Zeit bleibt und Larven sich neu ansiedeln können. Bei häufiger werdenden marinen Hitzewellen fehlt diese Zeit. Abgestorbene Flächen werden von Großalgen besiedelt. Werden zugleich Pflanzenfresser überfischt und gelangen Nährstoffe ins Meer, wird die Algendominanz zum neuen stabilen Zustand.",
+  "Der Global Tipping Points Report 2025 kommt zu dem Schluss, dass Warmwasser-Korallenriffe als erstes Erdsystem ihren Kipppunkt erreicht haben, bei etwa 1,2 °C Erwärmung. Gleichzeitig betonen die Autoren, dass lokale Maßnahmen gegen Überfischung und Nährstoffeintrag die Widerstandskraft einzelner Riffe stärken."
+ ],
+ auftraege: [
+  "Beschreiben Sie Korallenriffe als Ökosystem und ihre Verbreitung (Atlas: Meeresströmungen, Wassertemperatur).",
+  "Erklären Sie, wie El Niño und die ozeanische Zirkulation marine Hitzewellen auslösen können.",
+  "Legen Sie das Wirkungsgefüge. Kennzeichnen Sie die Schleife Korallen ↔ Algen und bestimmen Sie ihre Art.",
+  "Erläutern Sie, welche Eingriffe des Menschen global und welche lokal wirken.",
+  "Beurteilen Sie: Ist es sinnvoll, Riffe zu schützen, obwohl der Kipppunkt überschritten ist?"
+ ]
+},
+{
+ id: "D", kurz: "Himalaya", titel: "Der Wasserturm Asiens",
+ raum: "Hindukusch-Himalaya · Hochgebirge · regional",
+ zirk: "Monsunzirkulation, Westwinde im Winter",
+ frage: "Warum gibt es erst zu viel und dann zu wenig Wasser?",
+ nodes: [
+  {id:"d1", t:"Globale\nErwärmung", y:"k", x:0, r:0, i:"Hochgebirge erwärmen sich besonders stark."},
+  {id:"d5", t:"Lufttemperatur\nim Hochgebirge", y:"g", x:1, r:0, i:"Temperatur in den Nähr- und Zehrgebieten der Gletscher."},
+  {id:"d3", t:"Schnee- und\nGletscherfläche", y:"s", x:2, r:0, i:"Flächen mit Schnee und Eis. Sie sind Wasserspeicher und reflektieren Sonnenstrahlung."},
+  {id:"d4", t:"Albedo\n(Rückstrahlung)", y:"g", x:2, r:1, i:"Anteil der reflektierten Sonnenstrahlung. Schnee reflektiert viel, dunkler Fels und Vegetation wenig."},
+  {id:"d2", t:"Ruß-Ablagerung\n(Black Carbon)", y:"m", x:3, r:1, i:"Ruß aus Verbrennung (Hausbrand, Verkehr, Feuer) lagert sich auf Schnee und Eis ab und verdunkelt sie."},
+  {id:"d6", t:"Schmelzwasser-\nabfluss", y:"g", x:1, r:2, i:"Mehr Schmelze erhöht zunächst den Abfluss. Die Flüsse der Region erreichen laut ICIMOD um die Mitte des Jahrhunderts ihren Höchststand (Peak Water)."},
+  {id:"d7", t:"Gletscher-\nvolumen", y:"s", x:0, r:2, i:"Der langfristige Eisvorrat. Er schrumpft, wenn mehr schmilzt als nachgeliefert wird."},
+  {id:"d8", t:"Wasserverfügbarkeit\nim Unterlauf", y:"g", x:2, r:3, i:"Wasser für Bewässerung, Trinkwasser und Energie in den großen Flussgebieten (Indus, Ganges, Brahmaputra u. a.)."},
+  {id:"d9", t:"Monsun-\nniederschlag", y:"k", x:3, r:2, i:"Der Sommermonsun bringt den Großteil des Jahresniederschlags in Süd- und Ostasien. Wie er sich mit der Erwärmung verändert, ist regional unterschiedlich und unsicher."},
+  {id:"d10", t:"Gletschersee-\nAusbrüche, Muren", y:"g", x:1, r:3, i:"Schmelzwasser sammelt sich in Seen hinter instabilen Moränen. Brechen sie, drohen Flutwellen."},
+  {id:"d11", t:"Wasserentnahme,\nBewässerung", y:"m", x:3, r:3, i:"Intensive Bewässerungslandwirtschaft und wachsende Städte."}
+ ],
+ edges: [
+  {f:"d1",to:"d5",p:"+",i:"Globale Erwärmung → höhere Temperatur im Hochgebirge."},
+  {f:"d5",to:"d3",p:"-",i:"Wärmer → mehr Schmelze, weniger Schnee- und Eisfläche."},
+  {f:"d3",to:"d4",p:"+",i:"Mehr Schnee und Eis → höhere Albedo."},
+  {f:"d4",to:"d5",p:"-",i:"Höhere Albedo → weniger absorbierte Strahlung → kühler."},
+  {f:"d2",to:"d4",p:"-",i:"Ruß verdunkelt Schnee und Eis → geringere Albedo."},
+  {f:"d5",to:"d6",p:"+",i:"Wärmer → mehr Schmelzwasser (kurzfristig)."},
+  {f:"d6",to:"d7",p:"-",i:"Mehr Schmelze → schrumpfendes Gletschervolumen."},
+  {f:"d7",to:"d6",p:"+",i:"Weniger Eis → langfristig weniger Schmelzwasser. Daraus folgt Peak Water."},
+  {f:"d6",to:"d8",p:"+",i:"Mehr Schmelzwasser → mehr Wasser im Unterlauf (vor allem in der Trockenzeit)."},
+  {f:"d9",to:"d8",p:"+",i:"Mehr Monsunregen → mehr Wasser im Unterlauf."},
+  {f:"d1",to:"d9",p:"?",i:"Unsicher: Wärmere Luft kann mehr Wasserdampf halten, die Monsunzirkulation reagiert aber regional verschieden; zudem schwächt El Niño den indischen Monsun häufig ab.", bend:40},
+  {f:"d6",to:"d10",p:"+",i:"Mehr Schmelzwasser → wachsende Gletscherseen → mehr Ausbruchsrisiko."},
+  {f:"d11",to:"d8",p:"-",i:"Mehr Entnahme → weniger verfügbares Wasser."}
+ ],
+ schwelle: "Kein abrupter Kipppunkt, aber ein unumkehrbarer Verlust: laut ICIMOD 2023 bei 1,5–2 °C 30–50 % des Eisvolumens bis 2100, bei 3 °C bis 75 % und bei 4 °C bis 80 % im Osthimalaya.",
+ daten: [
+  ["Gletscherschmelze 2010er vs. 2000er (ICIMOD 2023)", "65 % schneller"],
+  ["Eisverlust bis 2100 bei 1,5–2 °C", "30–50 % des Volumens"],
+  ["Eisverlust Osthimalaya bei 3 °C / 4 °C", "bis 75 % / bis 80 %"],
+  ["Abhängige Bevölkerung", "12 Flüsse, rund 2 Mrd. Menschen in 16 Ländern"],
+  ["Peak Water", "um die Mitte des Jahrhunderts, danach Rückgang"]
+ ],
+ text: [
+  "Hindukusch und Himalaya speichern in Gletschern und Schnee gewaltige Mengen Süßwasser. Zwölf große Flüsse entspringen hier und versorgen rund zwei Milliarden Menschen. Den meisten Niederschlag bringt der Sommermonsun; das Schmelzwasser ist aber vor allem in der Trockenzeit vor dem Monsun entscheidend.",
+  "Nach dem Bericht des International Centre for Integrated Mountain Development (ICIMOD) von 2023 schmolzen die Gletscher in den 2010er-Jahren 65 % schneller als im Jahrzehnt davor. Bei 1,5–2 °C Erwärmung verlieren sie bis 2100 voraussichtlich 30–50 % ihres Volumens, bei 3 °C im Osthimalaya bis zu 75 %.",
+  "Zunächst führen die Flüsse mehr Wasser. Doch je kleiner die Gletscher werden, desto weniger Schmelzwasser liefern sie. Der Abfluss erreicht um die Mitte des Jahrhunderts einen Höhepunkt (Peak Water) und sinkt dann. Gleichzeitig wachsen Gletscherseen, deren Ausbrüche Täler verwüsten können. Ruß aus Verbrennung verdunkelt Schnee und Eis und beschleunigt die Schmelze zusätzlich."
+ ],
+ auftraege: [
+  "Beschreiben Sie den Hindukusch-Himalaya als Hochgebirgs-Geoökosystem mit seiner Höhenstufung (Atlas).",
+  "Erklären Sie die Monsunzirkulation und ihre Bedeutung für die Wasserversorgung.",
+  "Legen Sie das Wirkungsgefüge. Kennzeichnen Sie die Albedo-Schleife und die Schleife Schmelzwasser ↔ Gletschervolumen. Bestimmen Sie jeweils die Art.",
+  "Erläutern Sie das Konzept „Peak Water“ und den Einfluss des Menschen.",
+  "Beurteilen Sie, ob der Begriff „Kipppunkt“ auf dieses System passt."
+ ]
+}
+];
+
+// Globale Vernetzung (Telekonnektionen und Kaskaden)
+// g: 1 = gut belegt, 2 = wahrscheinlich, 3 = umstritten
+const NETZ = {
+ nodes: [
+  {id:"E", t:"Treibhausgas-\nEmissionen", y:"m", x:500, yy:60},
+  {id:"T", t:"Globale\nErwärmung", y:"k", x:500, yy:170},
+  {id:"ENSO", t:"El Niño /\nWalker-Zirkulation", y:"k", x:230, yy:300},
+  {id:"JET", t:"Westwinddrift,\nJetstream", y:"k", x:780, yy:300},
+  {id:"MON", t:"Monsun-\nzirkulation", y:"k", x:500, yy:330},
+  {id:"OZ", t:"Meereswärme,\nozeanische Zirk.", y:"k", x:230, yy:170},
+  {id:"A", t:"A  Amazonien", y:"s", x:120, yy:470},
+  {id:"C", t:"C  Korallenriffe", y:"s", x:370, yy:470},
+  {id:"D", t:"D  Himalaya", y:"s", x:630, yy:470},
+  {id:"B", t:"B  Thüringer Wald", y:"s", x:880, yy:470}
+ ],
+ edges: [
+  {f:"E",to:"T",g:1,i:"Mehr Treibhausgase verstärken den Treibhauseffekt. Das ist der Grundantrieb aller vier Fälle."},
+  {f:"T",to:"OZ",g:1,i:"Der Ozean nimmt den größten Teil der zusätzlichen Wärme auf; marine Hitzewellen werden häufiger."},
+  {f:"OZ",to:"C",g:1,i:"Höhere Meerestemperatur und marine Hitzewellen lösen Korallenbleiche aus."},
+  {f:"ENSO",to:"C",g:1,i:"El Niño hebt die Meerestemperatur in weiten Teilen der Tropen zusätzlich an."},
+  {f:"ENSO",to:"A",g:1,i:"Bei El Niño schwächt sich die Walker-Zirkulation ab; über Amazonien sinkt verstärkt Luft ab, es regnet weniger (Dürren 2023/2024)."},
+  {f:"ENSO",to:"MON",g:2,i:"El-Niño-Jahre gehen häufig mit einem schwächeren indischen Sommermonsun einher – aber nicht immer."},
+  {f:"MON",to:"D",g:1,i:"Der Monsun bringt den Großteil des Niederschlags im Himalaya-Vorland und speist die Flüsse."},
+  {f:"T",to:"D",g:1,i:"Hochgebirge erwärmen sich überdurchschnittlich; Schnee und Eis schwinden (Albedo-Rückkopplung)."},
+  {f:"T",to:"A",g:1,i:"Höhere Temperaturen verstärken Hitzedürren und Feueranfälligkeit."},
+  {f:"T",to:"B",g:1,i:"Wärmere Sommer verlängern die Vegetationszeit des Buchdruckers und erhöhen die Verdunstung."},
+  {f:"T",to:"JET",g:3,i:"Umstritten: Ob die starke Arktiserwärmung den Jetstream schwächt und Blockadelagen häufiger macht, ist in der Forschung nicht geklärt."},
+  {f:"JET",to:"B",g:2,i:"Blockierende Hochdrucklagen brachten die Dürresommer 2018–2020 und 2022 nach Mitteleuropa."},
+  {f:"T",to:"ENSO",g:3,i:"Wie sich El Niño in einer wärmeren Welt verändert, ist unsicher. Gesichert ist: Seine Auswirkungen treffen auf ein höheres Temperaturniveau."},
+  {f:"A",to:"T",g:1,i:"Stirbt der Regenwald, wird gespeicherter Kohlenstoff frei – die Erwärmung verstärkt sich (globale Rückkopplung)."}
+ ]
+};
+
+// Kipppunkt-Thermometer (globale Erwärmung in °C)
+const SCHWELLEN = [
+ {id:"C", t:"Warmwasser-Korallenriffe", lo:1.2, hi:1.2, typ:"abrupt", q:"GTPR 2025: ca. 1,2 °C, bereits überschritten"},
+ {id:"A", t:"Amazonas-Regenwald", lo:1.5, hi:2.0, typ:"abrupt", q:"GTPR 2025: 1,5–2 °C, durch Abholzung früher"},
+ {id:"D", t:"Himalaya-Gletscher", lo:1.5, hi:4.0, typ:"schleichend", q:"ICIMOD 2023: 30–50 % Eisverlust bei 1,5–2 °C, bis 75 % bei 3 °C, bis 80 % bei 4 °C (Osthimalaya)"},
+ {id:"B", t:"Fichtenforst Thüringer Wald", lo:1.1, hi:1.5, typ:"bereits eingetreten", q:"Kalamität 2018–2024 bei heutiger Erwärmung; kein globaler Schwellenwert"}
+];
+
+// Faktencheck
+const FAKTEN = [
+ {s:"„Das Klima hat sich schon immer gewandelt.“", a:"verkürzt", e:"Richtig ist: Natürliche Klimaschwankungen gab es immer. Verkürzt ist der Schluss, der heutige Wandel sei deshalb natürlich: Tempo und Ursache (menschliche Treibhausgase) unterscheiden sich grundlegend."},
+ {s:"„CO₂ ist Pflanzennahrung, also wird die Erde grüner.“", a:"verkürzt", e:"Ein CO₂-Düngeeffekt existiert, wird aber durch Wasser- und Hitzestress begrenzt. In Amazonien (A) und im Thüringer Wald (B) überwiegen Dürre und Störungen."},
+ {s:"„Das Problem ist der Borkenkäfer, nicht der Klimawandel.“", a:"verkürzt", e:"Der Käfer ist Auslöser. Dürre schwächt die Abwehr der Fichte, warme Sommer erlauben mehr Generationen, und die Monokultur liefert Brutraum. Ursache ist das Zusammenspiel."},
+ {s:"„Die 1,5-Grad-Grenze ist schon gerissen.“", a:"verkürzt", e:"2024 lag über 1,5 °C, das Mittel 2023–2025 erstmals auch. Das Pariser Ziel bezieht sich aber auf einen langjährigen Mittelwert über rund zwei Jahrzehnte; dieser liegt noch knapp darunter."},
+ {s:"„Wenn ein Kipppunkt überschritten ist, ist alles verloren.“", a:"falsch", e:"Auch nach dem Kipppunkt der Korallenriffe nennt der GTPR 2025 lokale Maßnahmen, die einzelne Riffe widerstandsfähiger machen. Und jedes Zehntelgrad weniger verringert das Risiko weiterer Kipppunkte."},
+ {s:"„Die Gletscher schmelzen, also gibt es in Asien bald mehr Wasser.“", a:"verkürzt", e:"Kurzfristig steigt der Abfluss. Nach Peak Water um 2050 sinkt er, weil der Eisvorrat schrumpft. Langfristig droht Wassermangel."},
+ {s:"„Eine Erwärmung um 1,5 °C ist doch kaum spürbar.“", a:"falsch", e:"Der globale Mittelwert verdeckt starke regionale Unterschiede und Extreme. Bei etwa 1,2 °C haben Korallenriffe laut GTPR 2025 bereits ihren Kipppunkt erreicht."},
+ {s:"„El Niño gibt es seit Jahrtausenden, also hat die Amazonas-Dürre 2024 nichts mit dem Klimawandel zu tun.“", a:"falsch", e:"El Niño ist natürlich, wirkt aber auf ein wärmeres Ausgangsniveau. Brasilianische Behörden nennen für die Rekorddürre El Niño und den Klimawandel als Ursachen."}
+];
+
+const QUELLEN = [
+ ["Thüringer Lehrplan Geografie 2012, Qualifikationsphase","https://ltdata1.informatik.uni-hamburg.de/HCDS/EDU/pdfs/GG_1603_TH_Gym.pdf"],
+ ["Rio Negro, Tiefstwert 12,66 m (APA/tt.com, 2024)","https://www.tt.com/artikel/30893033/zweitgroesster-nebenfluss-des-amazonas-erreicht-tiefstwert"],
+ ["Rio Negro, Normalwert ca. 21 m (AP, 2024)","https://mb.com.ph/2024/10/4/drought-has-dried-a-major-amazon-river-tributary-to-its-lowest-level-in-over-122-years"],
+ ["Borkenkäfer-Schadholz Thüringen 2024/2025 (dpa/Volksstimme)","https://www.volksstimme.de/panorama/fichten-in-gefahr-borkenkafer-ausgeschwarmt-4247056"],
+ ["Holz- und Schadholzeinschlag Thüringen (TLS, PM 085/2026)","https://statistik.thueringen.de/presse/2026/pr_085_26.pdf"],
+ ["Global Tipping Points Report 2025","https://global-tipping-points.org/"],
+ ["GTPR 2025: Amazonas-Kipppunkt 1,5–2 °C (Stuttgarter Zeitung)","https://www.stuttgarter-zeitung.de/wissen/korallen-sterben-weltweit-ab-unumkehrbar-erster-kipppunkt-der-erde-ist-ueberschritten-78880979.html"],
+ ["GTPR 2025: Korallen, ein Viertel der Meereslebewesen (Spektrum)","https://www.spektrum.de/news/forschungsbericht-sieht-ersten-klima-kipppunkt-erreicht/2291114"],
+ ["Copernicus: 2025 mit 1,47 °C drittwärmstes Jahr (epd)","https://www.evangelisch.de/inhalte/251856/14-01-2026"],
+ ["ICIMOD 2023: Himalaya-Gletscher (Reuters/Deccan Herald)","https://www.deccanherald.com/amp/story/science/himalayan-glaciers-on-track-to-lose-up-to-75-of-ice-by-2100-1229368.html"],
+ ["ICIMOD 2023: 65 % schneller, 2 Mrd. Menschen (CNN/KTVZ)","https://ktvz.com/news/national-world/cnn-asia-pacific/2023/06/19/himalayan-glaciers-could-lose-up-to-80-of-their-ice-by-2100-as-temperatures-rise-report-warns-2/"]
+];
+
+if (typeof module !== "undefined") module.exports = {FAELLE, NETZ, SCHWELLEN, FAKTEN, QUELLEN};
+
+</script>
+<script>
+// Gemeinsamer SVG-Renderer für Wirkungsgefüge (PDF und Webseite)
+const GF = {
+ BW: 182, BH: 60,
+ pos(n){ return n.px != null ? [n.px, n.py] : [125 + 250 * n.x, 72 + 150 * n.r]; },
+ esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); },
+ clip(cx, cy, tx, ty, w, h){
+  const dx = tx - cx, dy = ty - cy;
+  if (!dx && !dy) return [cx, cy];
+  const s = Math.min(dx ? (w / 2 + 5) / Math.abs(dx) : 1e9, dy ? (h / 2 + 5) / Math.abs(dy) : 1e9);
+  return [cx + dx * s, cy + dy * s];
+ },
+ // liefert Geometrie einer Kante
+ geo(a, b, bend){
+  const [ax, ay] = a, [bx, by] = b;
+  const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1;
+  const nx = -dy / L, ny = dx / L;
+  const mx = (ax + bx) / 2 + nx * bend, my = (ay + by) / 2 + ny * bend;
+  const p1 = GF.clip(ax, ay, mx, my, GF.BW, GF.BH), p2 = GF.clip(bx, by, mx, my, GF.BW, GF.BH);
+  // Punkt bei t=0.5 auf der quadratischen Kurve
+  const lx = 0.25 * p1[0] + 0.5 * mx + 0.25 * p2[0], ly = 0.25 * p1[1] + 0.5 * my + 0.25 * p2[1];
+  return {d: `M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`, lx, ly};
+ },
+ bendOf(F, e){
+  if (e.bend != null) return e.bend;
+  return F.edges.some(o => o.f === e.to && o.to === e.f) ? 24 : 0;
+ },
+ nodeSVG(n, extra = ""){
+  const [x, y] = GF.pos(n);
+  const lines = n.t.split("\n");
+  const ty = y - (lines.length - 1) * 9 + 5;
+  return `<g class="nd t-${n.y}" data-id="${n.id}" ${extra}><rect x="${x - GF.BW / 2}" y="${y - GF.BH / 2}" width="${GF.BW}" height="${GF.BH}" rx="10"/>` +
+   lines.map((l, i) => `<text x="${x}" y="${ty + i * 18}" text-anchor="middle">${GF.esc(l)}</text>`).join("") + `<g class="badge"></g></g>`;
+ },
+ edgeSVG(F, e, idx, pos){
+  const a = pos(e.f), b = pos(e.to);
+  const g = GF.geo(a, b, GF.bendOf(F, e));
+  const cls = e.p === "+" ? "pl" : e.p === "-" ? "mi" : "qu";
+  const sym = e.p === "-" ? "–" : e.p;
+  return `<g class="ed ${cls}" data-i="${idx}"><path class="hit" d="${g.d}"/><path class="ln" d="${g.d}" marker-end="url(#ar-${cls})"/>` +
+   `<circle cx="${g.lx.toFixed(1)}" cy="${g.ly.toFixed(1)}" r="12"/><text x="${g.lx.toFixed(1)}" y="${(g.ly + 5).toFixed(1)}" text-anchor="middle">${sym}</text></g>`;
+ },
+ defs(){
+  return `<defs>${["pl","mi","qu"].map(c => `<marker id="ar-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-${c}"/></marker>`).join("")}</defs>`;
+ },
+ graph(F, o = {}){
+  const W = o.w || F.w || 1000, H = o.h || 600;
+  const byId = Object.fromEntries(F.nodes.map(n => [n.id, n]));
+  const pos = id => GF.pos(byId[id]);
+  const edges = o.noEdges ? "" : F.edges.map((e, i) => GF.edgeSVG(F, e, i, pos)).join("");
+  return `<svg class="gf" viewBox="0 0 ${W} ${H}" role="img" aria-label="${GF.esc(o.label || "Wirkungsgefüge " + (F.kurz || ""))}">${GF.defs()}<g class="edges">${edges}</g><g class="nodes">${F.nodes.map(n => GF.nodeSVG(n)).join("")}</g></svg>`;
+ },
+ // alle einfachen Zyklen, mit Art R/B/?
+ loops(F){
+  const ids = F.nodes.map(n => n.id), adj = {};
+  F.edges.forEach((e, i) => (adj[e.f] = adj[e.f] || []).push([e, i]));
+  const out = [];
+  ids.forEach((st, s) => {
+   const dfs = (v, path, es) => {
+    for (const [e, i] of adj[v] || []) {
+     const w = e.to, wi = ids.indexOf(w);
+     if (w === st) out.push({nodes: path.slice(), edges: [...es, i]});
+     else if (wi > s && !path.includes(w)) dfs(w, [...path, w], [...es, i]);
+    }
+   };
+   dfs(st, [st], []);
+  });
+  out.forEach(l => {
+   const es = l.edges.map(i => F.edges[i]);
+   l.typ = es.some(e => e.p === "?") ? "?" : (es.filter(e => e.p === "-").length % 2 ? "B" : "R");
+  });
+  return out;
+ }
+};
+if (typeof module !== "undefined") module.exports = GF;
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = GF.esc;
+const flat = t => t.replace(/-\n/g, "").replace(/\n/g, " ");
+const SYM = {"+":"+","-":"–","?":"?"};
+const TYP = {k:"Klimaantrieb / Zirkulation", g:"Geofaktor / Zustand", s:"Schlüsselelement", m:"Menschlicher Eingriff"};
+
+/* ---------- Ansichten ---------- */
+const VIEWS = ["faelle","vernetzung","werkstatt","beurteilen","info"];
+function show(){
+ const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "faelle";
+ $$("section[data-view]").forEach(s => s.classList.toggle("on", s.dataset.view === v));
+ $$("nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
+}
+addEventListener("hashchange", show); show();
+
+/* ---------- Ziehen in SVG ---------- */
+function svgPoint(svg, ev){ const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+function makeDraggable(host, getNode, onMove, onClick){
+ let drag = null;
+ host.addEventListener("pointerdown", ev => {
+  const g = ev.target.closest(".nd"); if (!g) return;
+  const svg = host.querySelector("svg"), n = getNode(g.dataset.id); if (!n) return;
+  const p = svgPoint(svg, ev), [x, y] = GF.pos(n);
+  drag = {n, dx: p.x - x, dy: p.y - y, moved: false, id: g.dataset.id, sx: ev.clientX, sy: ev.clientY, svg};
+  try { host.setPointerCapture(ev.pointerId); } catch (e) {}
+ });
+ host.addEventListener("pointermove", ev => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) < 5) return;
+  if (onMove === null) return;
+  drag.moved = true; ev.preventDefault();
+  const p = svgPoint(drag.svg, ev), vb = drag.svg.viewBox.baseVal;
+  drag.n.px = Math.max(GF.BW / 2, Math.min(vb.width - GF.BW / 2, p.x - drag.dx));
+  drag.n.py = Math.max(GF.BH / 2, Math.min(vb.height - GF.BH / 2, p.y - drag.dy));
+  onMove(drag.n);
+ });
+ const end = () => { if (drag && !drag.moved && onClick) onClick(drag.id); drag = null; };
+ host.addEventListener("pointerup", end); host.addEventListener("pointercancel", () => drag = null);
+}
+// Kanten eines Knotens neu zeichnen, ohne alles neu aufzubauen
+function redrawEdges(host, F){
+ const byId = Object.fromEntries(F.nodes.map(n => [n.id, n]));
+ host.querySelector(".edges").innerHTML = F.edges.map((e, i) => GF.edgeSVG(F, e, i, id => GF.pos(byId[id]))).join("");
+}
+function moveNodeEl(host, n){
+ const g = host.querySelector(`.nd[data-id="${n.id}"]`); if (!g) return;
+ const cls = g.getAttribute("class"); g.outerHTML = GF.nodeSVG(n);
+ host.querySelector(`.nd[data-id="${n.id}"]`)?.setAttribute("class", cls);
+}
+
+/* ---------- 1 Fallräume ---------- */
+let cur = FAELLE[0], sel = null, sim = null, loopHL = null;
+const H = 600;
+$("#cases").innerHTML = FAELLE.map(F => `<button class="btn casebtn" data-c="${F.id}" aria-pressed="false">${F.id} · ${F.kurz}<small>${F.titel}</small></button>`).join("");
+$("#cases").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b) loadCase(b.dataset.c); });
+
+function drawCase(){
+ const F = cur;
+ $("#stage").innerHTML = GF.graph(F, {h: H});
+ applyMarks();
+}
+function loadCase(id){
+ cur = FAELLE.find(F => F.id === id); sel = null; sim = null; loopHL = null;
+ $$("#cases [data-c]").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === id));
+ $("#caseTitle").textContent = `${cur.id} · ${cur.titel}`;
+ $("#caseRaum").textContent = `${cur.raum} · ${cur.zirk}`;
+ $("#simNode").innerHTML = cur.nodes.map(n => `<option value="${n.id}">${esc(flat(n.t))}</option>`).join("");
+ $("#caseData").innerHTML = cur.daten.map(d => `<tr><td>${esc(d[0])}</td><td><b>${esc(d[1])}</b></td></tr>`).join("");
+ $("#caseSchwelle").textContent = cur.schwelle;
+ $("#caseTasks").innerHTML = cur.auftraege.map((a, i) => `<details><summary>Auftrag ${i + 1}</summary><p>${esc(a)}</p></details>`).join("") +
+  `<details><summary>Hilfe: Wie finde ich eine Schleife?</summary><p>Wählen Sie eine Karte und folgen Sie den Pfeilen, bis Sie wieder bei ihr ankommen. Zählen Sie unterwegs die „–“-Pfeile. Die Liste rechts zeigt alle Schleifen dieses Modells.</p></details>`;
+ $("#caseText").innerHTML = cur.text.map(t => `<p>${esc(t)}</p>`).join("");
+ const L = GF.loops(cur);
+ $("#loopList").innerHTML = L.map((l, i) => `<button class="btn loopbtn" data-l="${i}"><span class="chip ${l.typ === "?" ? "Q" : l.typ}">${l.typ}</span><span>${l.nodes.map(id => esc(flat(cur.nodes.find(n => n.id === id).t))).join(" → ")} → …</span></button>`).join("");
+ $("#loopList").dataset.n = L.length;
+ showInfo(null); simReset(); drawCase();
+}
+function showInfo(obj){
+ const p = $("#infoPanel");
+ if (!obj) { p.innerHTML = `<h3>${esc(cur.frage)}</h3><p>${esc(cur.text[0].split(". ").slice(0, 2).join(". "))}.</p><p class="note">Tippen Sie auf eine Karte oder einen Pfeil.</p>`; return; }
+ if (obj.kind === "n") { const n = obj.n; p.innerHTML = `<div class="kv">${TYP[n.y]}</div><h3>${esc(flat(n.t))}</h3><p>${esc(n.i)}</p>` +
+  `<p class="note">Wirkt auf: ${cur.edges.filter(e => e.f === n.id).map(e => `${SYM[e.p]} ${esc(flat(cur.nodes.find(m => m.id === e.to).t))}`).join(" · ") || "–"}<br>Wird beeinflusst von: ${cur.edges.filter(e => e.to === n.id).map(e => `${esc(flat(cur.nodes.find(m => m.id === e.f).t))} (${SYM[e.p]})`).join(" · ") || "–"}</p>`; }
+ else { const e = obj.e, a = cur.nodes.find(n => n.id === e.f), b = cur.nodes.find(n => n.id === e.to);
+  p.innerHTML = `<div class="kv">Pfeil „${SYM[e.p]}“ · ${e.p === "+" ? "gleichsinnig" : e.p === "-" ? "gegensinnig" : "unsicher"}</div><h3>${esc(flat(a.t))} → ${esc(flat(b.t))}</h3><p>${esc(e.i)}</p>`; }
+}
+function applyMarks(){
+ const st = $("#stage");
+ st.querySelectorAll(".nd").forEach(g => { g.classList.toggle("sel", sel && sel.kind === "n" && sel.n.id === g.dataset.id); g.querySelector(".badge").innerHTML = ""; g.classList.remove("dim"); });
+ st.querySelectorAll(".ed").forEach(g => { g.classList.remove("sel", "act", "dim"); });
+ if (sel && sel.kind === "e") st.querySelector(`.ed[data-i="${sel.i}"]`)?.classList.add("sel");
+ if (loopHL) {
+  st.querySelectorAll(".nd").forEach(g => g.classList.toggle("dim", !loopHL.nodes.includes(g.dataset.id)));
+  st.querySelectorAll(".ed").forEach(g => g.classList.toggle("dim", !loopHL.edges.includes(+g.dataset.i)));
+  loopHL.edges.forEach(i => st.querySelector(`.ed[data-i="${i}"]`)?.classList.add("sel"));
+ }
+ if (sim) {
+  Object.entries(sim.sign).forEach(([id, s]) => {
+   const n = cur.nodes.find(m => m.id === id), [x, y] = GF.pos(n);
+   const cls = s === 1 ? "up" : s === -1 ? "dn" : s === "±" ? "pm" : "q0", sym = s === 1 ? "↑" : s === -1 ? "↓" : s === "±" ? "±" : "?";
+   st.querySelector(`.nd[data-id="${id}"] .badge`).innerHTML = `<g class="${cls}"><circle cx="${x + GF.BW / 2 - 6}" cy="${y - GF.BH / 2 + 2}" r="14"/><text x="${x + GF.BW / 2 - 6}" y="${y - GF.BH / 2 + 8}" text-anchor="middle">${sym}</text></g>`;
+  });
+  sim.lastEdges.forEach(i => st.querySelector(`.ed[data-i="${i}"]`)?.classList.add("act"));
+ }
+}
+makeDraggable($("#stage"), id => cur.nodes.find(n => n.id === id), n => { moveNodeEl($("#stage"), n); redrawEdges($("#stage"), cur); applyMarks(); },
+ id => { const n = cur.nodes.find(m => m.id === id); sel = {kind: "n", n}; showInfo(sel); $("#simNode").value = id; applyMarks(); });
+$("#stage").addEventListener("click", e => {
+ const g = e.target.closest(".ed"); if (!g) return;
+ const i = +g.dataset.i; sel = {kind: "e", i, e: cur.edges[i]}; showInfo(sel); applyMarks();
+});
+$("#resetLayout").onclick = () => { cur.nodes.forEach(n => { delete n.px; delete n.py; }); drawCase(); };
+$("#loopList").addEventListener("click", e => {
+ const b = e.target.closest("[data-l]"); if (!b) return;
+ const l = GF.loops(cur)[+b.dataset.l]; loopHL = l; sim = null; applyMarks();
+ const neg = l.edges.filter(i => cur.edges[i].p === "-").length;
+ $("#infoPanel").innerHTML = `<div class="kv">Rückkopplungsschleife</div><h3><span class="chip ${l.typ === "?" ? "Q" : l.typ}">${l.typ}</span>${l.typ === "R" ? "verstärkend" : l.typ === "B" ? "ausgleichend" : "unsicher"}</h3><p>${l.nodes.map(id => esc(flat(cur.nodes.find(n => n.id === id).t))).join(" → ")} → zurück zum Anfang.</p><p>${neg} „–“-Pfeil${neg === 1 ? "" : "e"} → ${neg % 2 ? "ungerade" : "gerade"} → ${l.typ === "R" ? "Eine Veränderung schaukelt sich auf. Solche Schleifen können ein System über einen Kipppunkt treiben." : l.typ === "B" ? "Eine Veränderung wird gedämpft. Solche Schleifen stabilisieren das System." : "Ein unsicherer Pfeil macht die Wirkung offen."}</p>`;
+});
+$("#loopsHide").onclick = () => { loopHL = null; applyMarks(); };
+
+/* Simulation */
+let simDir = 1;
+$("#simUp").onclick = () => { simDir = 1; $("#simUp").setAttribute("aria-pressed", true); $("#simDn").setAttribute("aria-pressed", false); simReset(); };
+$("#simDn").onclick = () => { simDir = -1; $("#simDn").setAttribute("aria-pressed", true); $("#simUp").setAttribute("aria-pressed", false); simReset(); };
+$("#simNode").onchange = simReset;
+function simReset(){ sim = null; $("#simLog").innerHTML = ""; applyMarks(); }
+const word = s => s === 1 ? "steigt ↑" : s === -1 ? "sinkt ↓" : s === "±" ? "widersprüchlich ±" : "offen ?";
+function simStep(){
+ loopHL = null;
+ if (!sim) {
+  const id = $("#simNode").value;
+  sim = {start: id, sign: {[id]: simDir}, front: [id], step: 0, lastEdges: [], done: false};
+  $("#simLog").innerHTML = `<div><b>Start:</b> ${esc(flat(cur.nodes.find(n => n.id === id).t))} ${word(simDir)}</div>`;
+  applyMarks(); return true;
+ }
+ if (sim.done) return false;
+ sim.step++; const next = new Set(), used = [], lines = [];
+ for (const u of sim.front) cur.edges.forEach((e, i) => {
+  if (e.f !== u) return;
+  const su = sim.sign[u];
+  let s = (su === "±" || su === "?" || e.p === "?") ? (su === "±" ? "±" : "?") : su * (e.p === "+" ? 1 : -1);
+  used.push(i);
+  const old = sim.sign[e.to], nm = esc(flat(cur.nodes.find(n => n.id === e.to).t));
+  if (e.to === sim.start && old === s && typeof s === "number") { lines.push(`<div>↺ <b>${nm}</b> wird erneut ${word(s)} verstärkt – <span class="chip R">R</span>verstärkende Schleife geschlossen.</div>`); return; }
+  if (e.to === sim.start && typeof s === "number" && typeof old === "number" && old !== s) { sim.sign[e.to] = "±"; next.add(e.to); lines.push(`<div>↺ <b>${nm}</b> wird gebremst – <span class="chip B">B</span>ausgleichende Schleife: Die Ausgangsänderung wird gedämpft.</div>`); return; }
+  if (old === undefined) { sim.sign[e.to] = s; next.add(e.to); lines.push(`<div>${esc(flat(cur.nodes.find(n => n.id === u).t))} → <b>${nm}</b> ${word(s)}</div>`); }
+  else if (old !== s && old !== "±" && s !== "?") { sim.sign[e.to] = "±"; next.add(e.to); lines.push(`<div><b>${nm}</b>: gegenläufige Einflüsse → ${word("±")}. Welche Wirkung überwiegt, kann das qualitative Modell nicht sagen.</div>`); }
+ });
+ sim.lastEdges = used; sim.front = [...next];
+ $("#simLog").insertAdjacentHTML("beforeend", `<div class="kv" style="margin-top:6px">Schritt ${sim.step}</div>` + (lines.join("") || `<div class="note">keine neuen Veränderungen</div>`));
+ if (!next.size || sim.step >= 10) { sim.done = true; $("#simLog").insertAdjacentHTML("beforeend", `<div class="note">Ende: Das Signal hat sich im Modell vollständig ausgebreitet.</div>`); }
+ $("#simLog").scrollTop = 1e6; applyMarks(); return !sim.done;
+}
+$("#simStep").onclick = simStep;
+$("#simAll").onclick = () => { if (!sim) simStep(); let k = 0; while (simStep() && k++ < 12); };
+$("#simReset").onclick = simReset;
+loadCase("A");
+
+/* ---------- 2 Vernetzung ---------- */
+const NF = {kurz: "Netz", w: 1000, nodes: NETZ.nodes.map(n => ({...n, px: n.x, py: n.yy})), edges: NETZ.edges.map(e => ({...e, p: "+"}))};
+function drawNet(){
+ $("#netStage").innerHTML = GF.graph(NF, {w: 1000, h: 520, label: "Fernwirkungen zwischen den Systemen"});
+ $("#netStage").querySelectorAll(".ed").forEach(g => { const e = NF.edges[+g.dataset.i]; g.classList.add("gw" + (e.g === 1 ? "" : e.g)); g.querySelector("circle").remove(); g.querySelector("text").remove(); });
+}
+drawNet();
+const GW = {1: "gut belegt", 2: "wahrscheinlich", 3: "umstritten"};
+$("#netStage").addEventListener("click", e => {
+ const g = e.target.closest(".ed"); if (!g) return;
+ const ed = NF.edges[+g.dataset.i], a = NF.nodes.find(n => n.id === ed.f), b = NF.nodes.find(n => n.id === ed.to);
+ $$("#netStage .ed").forEach(x => x.classList.toggle("sel", x === g));
+ $("#netInfo").innerHTML = `<div class="kv">Fernwirkung · ${GW[ed.g]}</div><h3>${esc(flat(a.t))} → ${esc(flat(b.t))}</h3><p>${esc(ed.i)}</p>`;
+});
+makeDraggable($("#netStage"), id => NF.nodes.find(n => n.id === id), n => { moveNodeEl($("#netStage"), n); redrawEdges($("#netStage"), NF); $("#netStage").querySelectorAll(".ed").forEach(g => { const e = NF.edges[+g.dataset.i]; g.classList.add("gw" + (e.g === 1 ? "" : e.g)); g.querySelector("circle").remove(); g.querySelector("text").remove(); }); },
+ id => {
+  const n = NF.nodes.find(m => m.id === id), F = FAELLE.find(f => f.id === id);
+  const ins = NF.edges.filter(e => e.to === id).map(e => flat(NF.nodes.find(m => m.id === e.f).t)), outs = NF.edges.filter(e => e.f === id).map(e => flat(NF.nodes.find(m => m.id === e.to).t));
+  $("#netInfo").innerHTML = `<h3>${esc(flat(n.t))}</h3>${F ? `<p>${esc(F.titel)}. ${esc(F.schwelle)}</p><p><a href="#faelle" data-go="${id}">Wirkungsgefüge ansehen →</a></p>` : ""}<p class="note">Beeinflusst von: ${esc(ins.join(", ") || "–")}<br>Wirkt auf: ${esc(outs.join(", ") || "–")}</p>`;
+ });
+$("#netInfo").addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) loadCase(a.dataset.go); });
+
+const tx = v => ((v - 1) / 3 * 100);
+$("#tscale").insertAdjacentHTML("beforeend", `<div class="tmark" style="left:${tx(1.2)}%"><span>C ≈ 1,2</span></div><div class="tband" style="left:${tx(1.5)}%;width:${tx(2.0) - tx(1.5)}%"><span>A 1,5–2</span></div><div class="tmark tnow" style="left:${tx(1.47)}%"><span style="top:46px;color:var(--ochre)">2025: 1,47</span></div>`);
+function thermo(){
+ const v = +$("#tempR").value; $("#tempV").textContent = v.toFixed(1).replace(".", ",") + " °C";
+ $("#sysCards").innerHTML = SCHWELLEN.map(s => {
+  let st, cls;
+  if (s.id === "C") { st = v >= s.lo ? "über dem Kipppunkt" : "unter dem Kipppunkt"; cls = v >= s.lo ? "over" : "ok"; }
+  else if (s.id === "A") { st = v < s.lo ? "unter der Schwelle" : v <= s.hi ? "im Kipp-Bereich" : "über dem Kipp-Bereich"; cls = v < s.lo ? "ok" : v <= s.hi ? "risk" : "over"; }
+  else if (s.id === "D") { st = v < 1.5 ? "Eisverlust schreitet voran" : v <= 2 ? "bis 2100: 30–50 % Eisverlust" : v < 3 ? "bis 2100: deutlich über 50 % Eisverlust" : v < 4 ? "Osthimalaya: bis 75 % Eisverlust" : "Osthimalaya: bis 80 % Eisverlust"; cls = v < 2.01 ? "risk" : "over"; }
+  else { st = "Schwelle regional bereits überschritten"; cls = "over"; }
+  return `<div><div class="kv">${s.id} · ${esc(s.t)}</div><div class="st ${cls}">${st}</div><div class="note">${esc(s.q)}</div></div>`;
+ }).join("");
+}
+$("#tempR").oninput = thermo; thermo();
+
+/* ---------- 3 Werkstatt ---------- */
+const W = {nodes: [], edges: [], w: 1000, kurz: "Werkstatt"}, hist = [];
+let mode = "move", pol = "+", linkFrom = null, tplId = "", nid = 1;
+$("#wsTpl").insertAdjacentHTML("beforeend", FAELLE.map(F => `<option value="${F.id}">Legekarten ${F.id} · ${F.kurz}</option>`).join(""));
+const snap = () => { hist.push(JSON.stringify({n: W.nodes, e: W.edges})); if (hist.length > 50) hist.shift(); };
+function wsDraw(){
+ $("#wsStage").innerHTML = GF.graph(W, {w: 1000, h: 600, label: "Eigenes Wirkungsgefüge"});
+ if (linkFrom) $("#wsStage").querySelector(`.nd[data-id="${linkFrom}"]`)?.classList.add("sel");
+ if (!W.nodes.length) $("#wsStage svg").insertAdjacentHTML("beforeend", `<text x="500" y="300" text-anchor="middle" style="fill:var(--muted);font-size:20px">Vorlage laden oder Karte hinzufügen</text>`);
+ wsLoops();
+}
+function wsLoops(){
+ const L = GF.loops(W);
+ $("#wsLoops").innerHTML = L.length ? L.map(l => `<p style="margin-bottom:6px"><span class="chip ${l.typ === "?" ? "Q" : l.typ}">${l.typ}</span>${l.nodes.map(id => esc(flat(W.nodes.find(n => n.id === id).t))).join(" → ")} → …</p>`).join("") : `<p class="note">Noch keine geschlossene Schleife.</p>`;
+}
+function wsLoad(){
+ snap(); tplId = $("#wsTpl").value; linkFrom = null; $("#wsResult").hidden = true;
+ const F = FAELLE.find(f => f.id === tplId);
+ W.edges = [];
+ if (!F) { W.nodes = []; wsDraw(); return; }
+ // Karten gemischt auslegen
+ const slots = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) slots.push([125 + 250 * c, 75 + 150 * r]);
+ let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+ slots.sort(() => rnd() - 0.5);
+ W.nodes = F.nodes.map((n, i) => ({id: n.id, t: n.t, y: n.y, px: slots[i][0], py: slots[i][1]}));
+ wsDraw();
+}
+$("#wsLoad").onclick = wsLoad;
+$("#wsAdd").onclick = () => {
+ const t = $("#wsText").value.trim(); if (!t) { $("#wsText").focus(); return; }
+ snap();
+ const words = t.split(" "); let a = "", b = "";
+ words.forEach(w => { if ((a + " " + w).trim().length <= 20 && !b) a = (a + " " + w).trim(); else b = (b + " " + w).trim(); });
+ const free = [...Array(16).keys()].map(k => [125 + 250 * (k % 4), 75 + 150 * Math.floor(k / 4)]).find(([x, y]) => !W.nodes.some(n => Math.abs(n.px - x) < 100 && Math.abs(n.py - y) < 60)) || [500, 300];
+ W.nodes.push({id: "u" + nid++, t: b ? a + "\n" + b : a, y: $("#wsType").value, px: free[0], py: free[1]});
+ $("#wsText").value = ""; wsDraw();
+};
+$("#wsText").addEventListener("keydown", e => { if (e.key === "Enter") $("#wsAdd").click(); });
+$$("[data-mode]").forEach(b => b.onclick = () => { mode = b.dataset.mode; linkFrom = null; $$("[data-mode]").forEach(x => x.setAttribute("aria-pressed", x === b)); wsDraw(); });
+$$("[data-pol]").forEach(b => b.onclick = () => { pol = b.dataset.pol; $$("[data-pol]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+makeDraggable($("#wsStage"), id => W.nodes.find(n => n.id === id), n => { if (mode !== "move") return; moveNodeEl($("#wsStage"), n); redrawEdges($("#wsStage"), W); },
+ id => {
+  if (mode === "del") { snap(); W.nodes = W.nodes.filter(n => n.id !== id); W.edges = W.edges.filter(e => e.f !== id && e.to !== id); wsDraw(); return; }
+  if (mode === "link") {
+   if (!linkFrom) { linkFrom = id; wsDraw(); return; }
+   if (linkFrom !== id && !W.edges.some(e => e.f === linkFrom && e.to === id)) { snap(); W.edges.push({f: linkFrom, to: id, p: pol}); }
+   linkFrom = null; wsDraw();
+  }
+ });
+$("#wsStage").addEventListener("click", e => {
+ const g = e.target.closest(".ed"); if (!g) return;
+ const i = +g.dataset.i; snap();
+ if (mode === "del") W.edges.splice(i, 1);
+ else W.edges[i].p = {"+": "-", "-": "?", "?": "+"}[W.edges[i].p];
+ wsDraw();
+});
+$("#wsUndo").onclick = () => { const s = hist.pop(); if (!s) return; const o = JSON.parse(s); W.nodes = o.n; W.edges = o.e; linkFrom = null; wsDraw(); };
+$("#wsCheck").onclick = () => {
+ const r = $("#wsResult"); r.hidden = false;
+ const F = FAELLE.find(f => f.id === tplId);
+ const L = GF.loops(W), nR = L.filter(l => l.typ === "R").length, nB = L.filter(l => l.typ === "B").length;
+ let html = `<h3>Rückmeldung</h3><p>Ihr Gefüge hat ${W.nodes.length} Karten, ${W.edges.length} Pfeile, ${nR} verstärkende und ${nB} ausgleichende Schleife${nB === 1 ? "" : "n"}.</p>`;
+ if (!F) { html += `<p class="note">Ohne Vorlage gibt es kein Mustergefüge zum Vergleich. Prüfen Sie: Ist jeder Pfeil begründbar? Gibt es mindestens eine Schleife?</p>`; r.innerHTML = html; return; }
+ let ok = 0, wrong = [], extra = 0;
+ W.edges.forEach(e => { const m = F.edges.find(x => x.f === e.f && x.to === e.to); if (!m) extra++; else if (m.p === e.p) ok++; else wrong.push(e); });
+ const missing = F.edges.filter(m => !W.edges.some(e => e.f === m.f && e.to === m.to));
+ html += `<p><b>${ok}</b> von ${F.edges.length} Pfeilen des Mustergefüges stimmen mit Vorzeichen überein.</p>`;
+ if (wrong.length) html += `<p>${wrong.length} Pfeil${wrong.length === 1 ? " hat" : "e haben"} die richtige Richtung, aber ein anderes Vorzeichen. Prüfen Sie den Satz „Je mehr …, desto …“.</p>`;
+ if (extra) html += `<p>${extra} Pfeil${extra === 1 ? " kommt" : "e kommen"} im Muster nicht vor. Das ist nicht falsch, wenn Sie ${extra === 1 ? "ihn" : "sie"} fachlich begründen können.</p>`;
+ if (missing.length) html += `<p>${missing.length} Pfeil${missing.length === 1 ? " fehlt" : "e fehlen"} noch.</p><button class="btn sm" id="wsTip">Einen Tipp zeigen</button><div id="tipBox"></div>`;
+ else html += `<p><b>Alle Pfeile des Musters sind enthalten.</b> Vergleichen Sie nun Ihre Schleifen mit dem Fall-Explorer.</p>`;
+ html += `<p class="note">Ein Wirkungsgefüge ist ein Modell. Abweichungen sind erlaubt, wenn Sie sie begründen.</p>`;
+ r.innerHTML = html;
+ let k = 0;
+ $("#wsTip")?.addEventListener("click", () => { const m = missing[k++ % missing.length]; $("#tipBox").innerHTML = `<div class="hint">Denken Sie über die Verbindung zwischen <b>${esc(flat(F.nodes.find(n => n.id === m.f).t))}</b> und <b>${esc(flat(F.nodes.find(n => n.id === m.to).t))}</b> nach.</div>`; });
+};
+const code = () => JSON.stringify({v: 1, vorlage: tplId, karten: W.nodes.map(n => ({id: n.id, t: n.t, y: n.y, x: Math.round(n.px), z: Math.round(n.py)})), pfeile: W.edges});
+$("#wsExport").onclick = () => { $("#wsCode").value = code(); $("#wsMsg").textContent = ""; };
+$("#wsCopy").onclick = async () => { $("#wsCode").value = code(); try { await navigator.clipboard.writeText(code()); $("#wsMsg").textContent = "Kopiert."; } catch (e) { $("#wsCode").select(); $("#wsMsg").textContent = "Bitte markierten Text kopieren (Strg+C)."; } };
+$("#wsDl").onclick = () => { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([code()], {type: "application/json"})); a.download = "wirkungsgefuege.json"; document.body.appendChild(a); a.click(); a.remove(); $("#wsMsg").textContent = "Download gestartet (falls nicht: Kopieren nutzen)."; } catch (e) { $("#wsMsg").textContent = "Download hier nicht möglich – bitte Kopieren nutzen."; } };
+$("#wsImport").onclick = () => {
+ try { const o = JSON.parse($("#wsCode").value);
+  if (!Array.isArray(o.karten) || !Array.isArray(o.pfeile)) throw 0;
+  snap(); tplId = typeof o.vorlage === "string" ? o.vorlage : "";
+  W.nodes = o.karten.filter(k => k && typeof k.t === "string").map(k => ({id: String(k.id), t: String(k.t).slice(0, 60), y: "kgsm".includes(k.y) ? k.y : "g", px: +k.x || 500, py: +k.z || 300}));
+  const ids = new Set(W.nodes.map(n => n.id));
+  W.edges = o.pfeile.filter(e => e && ids.has(String(e.f)) && ids.has(String(e.to))).map(e => ({f: String(e.f), to: String(e.to), p: ["+", "-", "?"].includes(e.p) ? e.p : "+"}));
+  nid = W.nodes.length + 100; $("#wsMsg").textContent = "Geladen."; wsDraw();
+ } catch (e) { $("#wsMsg").textContent = "Der Code ist nicht lesbar."; }
+};
+wsDraw();
+
+/* ---------- 4 Beurteilen ---------- */
+const OPTS = ["haltbar", "verkürzt", "falsch"], fcDone = {};
+$("#fc").innerHTML = FAKTEN.map((f, i) => `<div class="fcard" data-f="${i}"><div class="kv">Aussage ${i + 1}</div><q>${esc(f.s)}</q><div class="row">${OPTS.map(o => `<button class="btn sm" data-o="${o}">${o}</button>`).join("")}</div><div class="fb"></div></div>`).join("");
+$("#fc").addEventListener("click", e => {
+ const b = e.target.closest("[data-o]"); if (!b) return;
+ const c = b.closest(".fcard"), f = FAKTEN[+c.dataset.f], right = b.dataset.o === f.a;
+ c.querySelectorAll("[data-o]").forEach(x => x.setAttribute("aria-pressed", x === b));
+ c.classList.add("done"); fcDone[c.dataset.f] = right;
+ c.querySelector(".fb").innerHTML = `<b class="${right ? "ok" : "no"}">${right ? "Gut begründet." : `Unsere Einschätzung: ${f.a}.`}</b> ${esc(f.e)}`;
+ const n = Object.keys(fcDone).length, k = Object.values(fcDone).filter(Boolean).length;
+ $("#fcScore").textContent = `${n} von ${FAKTEN.length} Aussagen geprüft, ${k} ${k === 1 ? "stimmt" : "stimmen"} mit unserer Einschätzung überein. Wichtiger als die Zahl: Haben Sie jedes Mal ein Fachargument gefunden?`;
+});
+const KRIT = [["Biologische Vielfalt",2],["Anpassung an das Klima 2100",3],["Holzversorgung, Einkommen",2],["Kosten und Aufwand",1],["Schnelle Wiederbewaldung (Wasser, Boden, Kohlenstoff)",2],["Landschaftsbild, Tourismus",1]];
+const OPT = ["Wildnis (natürliche Wiederbewaldung)","Waldumbau (Pflanzung Mischwald)","Kombination (Naturverjüngung + gezielte Pflanzung)"];
+const sc = [[3,3,3],[3,3,3],[3,3,3],[3,3,3],[3,3,3],[3,3,3]];
+$("#matrix").innerHTML = `<tr><th>Kriterium</th><th>Gewicht<br><span class="note">0–3</span></th>${OPT.map(o => `<th>${o}<br><span class="note">1–5</span></th>`).join("")}</tr>` +
+ KRIT.map((k, i) => `<tr><td>${k[0]}</td><td><select data-w="${i}" aria-label="Gewicht ${k[0]}">${[0,1,2,3].map(v => `<option ${v === k[1] ? "selected" : ""}>${v}</option>`).join("")}</select></td>${OPT.map((o, j) => `<td><select data-s="${i},${j}" aria-label="${k[0]}: ${o}">${[1,2,3,4,5].map(v => `<option ${v === 3 ? "selected" : ""}>${v}</option>`).join("")}</select></td>`).join("")}</tr>`).join("");
+function mat(){
+ const wts = KRIT.map((k, i) => +$(`[data-w="${i}"]`).value);
+ const tot = OPT.map((o, j) => KRIT.reduce((s, k, i) => s + wts[i] * +$(`[data-s="${i},${j}"]`).value, 0));
+ const mx = Math.max(...tot, 1), max = wts.reduce((a, b) => a + b, 0) * 5 || 1;
+ $("#matRes").innerHTML = OPT.map((o, j) => `<div><div class="note">${o}</div><div class="bar" style="width:${Math.max(18, tot[j] / max * 100)}%;${tot[j] === mx ? "" : "opacity:.55"}">${tot[j]} / ${max}</div></div>`).join("");
+}
+$("#matrix").addEventListener("change", mat); mat();
+
+$("#srcList").innerHTML = QUELLEN.map(q => `<li><a href="${q[1]}" rel="noopener noreferrer">${esc(q[0])}</a></li>`).join("");
+}
+</script>
+</body></html>
