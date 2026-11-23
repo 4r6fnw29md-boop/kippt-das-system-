@@ -38,7 +38,7 @@ section[data-view]{display:none}section[data-view].on{display:block}
 .stagebox{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .stagehead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
 .stage{overflow-x:auto;touch-action:pan-x pan-y}
-.stage svg{display:block;width:100%;min-width:720px;height:auto;user-select:none;-webkit-user-select:none}
+.stage svg{display:block;width:100%;min-width:900px;height:auto;user-select:none;-webkit-user-select:none}
 .cases{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 button,select,input,textarea{font:inherit;color:inherit}
 .btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-weight:600}
@@ -66,7 +66,14 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 .nd{cursor:grab}.nd rect{fill:var(--node);stroke:var(--muted);stroke-width:1.5}
 .nd text{font-size:15px;font-weight:650;fill:var(--ink);pointer-events:none}
 .t-k rect{fill:var(--seabg);stroke:var(--sea)}.t-s rect{fill:var(--forestbg);stroke:var(--forest);stroke-width:2.6}.t-m rect{fill:var(--rustbg);stroke:var(--rust)}
-.nd.sel rect{stroke:var(--ochre);stroke-width:4}
+.nd.sel rect:first-child{stroke:var(--ochre);stroke-width:4}
+.nd rect.sp{stroke:none}.nd rect.sp-atmo,.spi.sp-atmo{fill:#3b82c4;background:#3b82c4}.nd rect.sp-relief,.spi.sp-relief{fill:#a07a2c;background:#a07a2c}.nd rect.sp-litho,.spi.sp-litho{fill:#7a7f86;background:#7a7f86}.nd rect.sp-pedo,.spi.sp-pedo{fill:#8c4f22;background:#8c4f22}.nd rect.sp-hydro,.spi.sp-hydro{fill:#14a3b8;background:#14a3b8}.nd rect.sp-bio,.spi.sp-bio{fill:#3f9a4f;background:#3f9a4f}.nd rect.sp-anthro,.spi.sp-anthro{fill:#c0392b;background:#c0392b}
+.spi{display:inline-block;width:10px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.sprow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.spbtn{min-height:36px;padding:4px 10px;font-size:14px;border-radius:99px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-weight:600}
+.spbtn[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.mx{font-size:13px}.mx th,.mx td{text-align:center;padding:5px 3px;border:1px solid var(--line)}.mx th{font-weight:600}.mx td button{all:unset;cursor:pointer;display:block;min-width:28px;min-height:28px;line-height:28px;border-radius:6px;font-weight:700}.mx td button:hover,.mx td button:focus-visible{outline:2px solid var(--ochre)}
+.mx td.z{color:var(--muted)}
 .nd.dim,.ed.dim{opacity:.18}
 .ed{cursor:pointer}.ed .hit{fill:none;stroke:transparent;stroke-width:18}
 .ed .ln{fill:none;stroke-width:2.2}
@@ -110,7 +117,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 footer{background:var(--head);color:#c4d6c8;font-size:14px}footer a{color:#cfe6d4}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
 @media(max-width:600px){table{font-size:13px}.cases{display:grid;grid-template-columns:1fr 1fr}.casebtn small{display:none}}
-.swipe{display:none}@media(max-width:760px){.swipe{display:block}}
+.swipe{display:none}@media(max-width:940px){.swipe{display:block}}
 .tband{position:absolute;top:14px;height:28px;background:#7d1d1d33;border-left:2px dashed var(--ink);border-right:2px dashed var(--ink)}
 .tband span,.tmark span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap}
 </style></head><body>
@@ -133,8 +140,9 @@ footer{background:var(--head);color:#c4d6c8;font-size:14px}footer a{color:#cfe6d
    <div class="stagebox">
     <div class="stagehead"><div><b id="caseTitle"></b><div class="note" id="caseRaum"></div></div>
      <div class="row"><button class="btn sm" id="resetLayout">Anordnung zurücksetzen</button></div></div>
+    <div class="sprow" id="spRow" role="group" aria-label="Geofaktor hervorheben"></div>
     <div class="stage" id="stage"></div><p class="note swipe" style="padding:6px 14px 0;margin:0">Grafik seitlich wischen, um alles zu sehen.</p>
-    <div class="stagehead" style="border-top:1px solid var(--line);border-bottom:0"><div class="legend"><span><i class="lk"></i>Klimaantrieb, Zirkulation</span><span><i class="lg"></i>Geofaktor, Zustand</span><span><i class="ls"></i>Schlüsselelement</span><span><i class="lm"></i>menschlicher Eingriff</span><span>— „+“ gleichsinnig</span><span style="color:var(--sea)">- - „–“ gegensinnig</span><span>··· „?“ unsicher</span></div></div>
+    <div class="stagehead" style="border-top:1px solid var(--line);border-bottom:0"><div class="legend"><span><i class="lk"></i>Klimaantrieb, Zirkulation</span><span><i class="lg"></i>Geofaktor, Zustand</span><span><i class="ls"></i>Schlüsselelement</span><span><i class="lm"></i>menschlicher Eingriff</span><span>— „+“ gleichsinnig</span><span style="color:var(--sea)">- - „–“ gegensinnig</span><span>··· „?“ unsicher</span><span>Farbstreifen links = Geofaktor</span></div></div>
    </div>
    <p class="note" style="margin-top:8px">Karten lassen sich verschieben. Ein Klick auf eine Karte oder einen Pfeil zeigt die Erklärung.</p>
   </div>
@@ -149,6 +157,7 @@ footer{background:var(--head);color:#c4d6c8;font-size:14px}footer a{color:#cfe6d
     <div class="log" id="simLog"></div>
    </div>
    <div class="panel"><h3>Rückkopplungsschleifen</h3><p class="note">Vorzeichenregel: gerade Zahl an „–“ = verstärkend (R), ungerade = ausgleichend (B).</p><div id="loopList"></div><button class="btn sm" id="loopsHide" style="margin-top:4px">Hervorhebung aufheben</button></div>
+   <div class="panel"><h3>Vernetzung der Geofaktoren</h3><p class="note">Wie viele Pfeile führen von einem Geofaktor (Zeile) zu einem anderen (Spalte)? Tippen Sie auf eine Zahl, um diese Pfeile zu sehen.</p><div style="overflow-x:auto"><table class="mx" id="mx"></table></div></div>
   </aside>
  </div>
  <div class="cols" style="margin-top:20px">
@@ -235,7 +244,7 @@ footer{background:var(--head);color:#c4d6c8;font-size:14px}footer a{color:#cfe6d
 
 <!-- INFO -->
 <section data-view="info" class="band"><div class="wrap cols">
- <div><h2>Für Schülerinnen und Schüler</h2><p>Diese Seite ergänzt das Arbeitsmaterial „Kippt das System?“. Sie funktioniert in jedem aktuellen Browser, auch ohne Internetverbindung, auf Computer, Tablet und Smartphone.</p><p>Ein Wirkungsgefüge ist ein Modell: Es vereinfacht. Prüfen Sie immer, was es zeigt und was es weglässt.</p></div>
+ <div><h2>Für Schülerinnen und Schüler</h2><p>Diese Seite ergänzt das Arbeitsmaterial „Kippt das System?“. Sie funktioniert in jedem aktuellen Browser, auch ohne Internetverbindung, auf Computer, Tablet und Smartphone.</p><p>Jede Karte trägt links einen Farbstreifen für ihren Geofaktor: Klima, Relief, Gestein, Boden, Wasser, Vegetation/Tiere oder Mensch. Mit der Geofaktor-Leiste und der Tabelle „Vernetzung der Geofaktoren“ untersuchen Sie, wie die Teilsysteme eines Geoökosystems zusammenhängen.</p><p>Ein Wirkungsgefüge ist ein Modell: Es vereinfacht. Prüfen Sie immer, was es zeigt und was es weglässt.</p></div>
  <div><h2>Datenschutz</h2><p>Diese Seite lädt keine externen Inhalte (keine Schriften, Skripte oder Bilder von anderen Servern), setzt keine Cookies, nutzt keinen lokalen Browserspeicher und überträgt keine Eingaben. Alles, was Sie eingeben, bleibt in diesem Browserfenster und ist beim Schließen gelöscht.</p></div>
  <div><h2>Quellen</h2><ul id="srcList" style="padding-left:18px"></ul><p class="note">Alle Texte und Grafiken wurden für dieses Material eigens erstellt. Stand: November 2026.</p></div>
 </div></section>
@@ -243,6 +252,8 @@ footer{background:var(--head);color:#c4d6c8;font-size:14px}footer a{color:#cfe6d
 <footer class="band"><div class="wrap">Kippt das System? · Lernumgebung zum Lernbereich „Klimawandel und Geoökosysteme“ (Geografie, Qualifikationsphase, erhöhtes Anforderungsniveau) · ohne Tracking, ohne Cookies, ohne externe Ressourcen</div></footer>
 
 <script>
+const POS={"a1":[1,4],"a2":[3,3],"a3":[4,2],"a4":[3,2],"a5":[2,3],"a6":[2,2],"a7":[1,2],"a8":[0,2],"a9":[1,3],"a10":[0,3],"a11":[4,1],"a12":[1,0],"a13":[2,1],"a14":[0,1],"a15":[3,0],"a16":[3,1],"b1":[3,1],"b2":[2,1],"b3":[2,0],"b4":[1,1],"b5":[2,2],"b6":[3,2],"b7":[2,3],"b8":[1,2],"b9":[4,3],"b11":[4,2],"b10":[4,4],"b12":[4,1],"b13":[3,0],"b14":[0,2],"b15":[0,1],"b16":[0,0],"b17":[3,3],"b18":[3,4],"c0":[3,2],"c1":[4,1],"c2":[4,4],"c3":[4,3],"c4":[3,4],"c5":[1,2],"c6":[0,3],"c7":[0,4],"c8":[1,4],"c9":[0,2],"c10":[3,3],"c11":[2,2],"c12":[2,1],"c13":[3,1],"c14":[3,0],"c15":[2,0],"c16":[1,0],"c17":[1,1],"c19":[0,1],"d1":[3,2],"d5":[3,1],"d3":[2,0],"d4":[1,1],"d2":[1,0],"d6":[3,0],"d7":[4,0],"d8":[1,2],"d9":[2,3],"d10":[4,1],"d11":[1,3],"d12":[4,4],"d13":[3,4],"d14":[4,3],"d15":[3,3],"d16":[4,2],"d17":[2,2]};
+
 // Gemeinsames Datenmodell: Wirkungsgefüge "Kippt das System?"
 // Typen: k = Klimaantrieb/Zirkulation, g = Geofaktor/Zustand, s = Schlüsselelement, m = menschlicher Eingriff
 // Kanten: p = "+" (gleichsinnig), "-" (gegensinnig), "?" (unsicher / umstritten)
@@ -254,8 +265,8 @@ const FAELLE = [
  frage: "Kann der Regenwald sein eigenes Klima verlieren?",
  nodes: [
   {id:"a1", t:"Globale\nErwärmung", y:"k", x:0, r:2, i:"Anstieg der globalen Mitteltemperatur durch den verstärkten Treibhauseffekt. 2025 lag sie laut Copernicus 1,47 °C über dem vorindustriellen Niveau."},
-  {id:"a2", t:"El Niño /\nschwache Walker-Zirk.", y:"k", x:1, r:1, i:"Bei El Niño erwärmt sich der östliche Pazifik, die Walker-Zirkulation schwächt sich ab. Über Amazonien sinkt dann verstärkt Luft ab – es regnet weniger."},
-  {id:"a3", t:"Passat-Feuchtetransport\nvom Atlantik", y:"k", x:2, r:0, i:"Der Nordost- bzw. Südostpassat führt Wasserdampf vom Atlantik ins Amazonasbecken. Das ist die primäre Feuchtequelle."},
+  {id:"a2", t:"El Niño / schwache\nWalker-Zirkulation", y:"k", x:1, r:1, i:"Bei El Niño erwärmt sich der östliche Pazifik, die Walker-Zirkulation schwächt sich ab. Über Amazonien sinkt dann verstärkt Luft ab – es regnet weniger."},
+  {id:"a3", t:"Passatwinde: Feuchte\nvom Atlantik", y:"k", x:2, r:0, i:"Der Nordost- bzw. Südostpassat führt Wasserdampf vom Atlantik ins Amazonasbecken. Das ist die primäre Feuchtequelle."},
   {id:"a4", t:"Niederschlag", y:"g", x:2, r:1, i:"Niederschlag im Becken. Ein erheblicher Teil stammt nicht direkt vom Atlantik, sondern aus über dem Wald verdunstetem Wasser (Niederschlagsrecycling)."},
   {id:"a5", t:"Bodenfeuchte", y:"g", x:2, r:2, i:"Wasservorrat im Boden. Er puffert Trockenzeiten und speist die Transpiration der Bäume."},
   {id:"a6", t:"Evapotranspiration\ndes Waldes", y:"s", x:3, r:1, i:"Bäume pumpen Bodenwasser über die Wurzeln in die Atmosphäre. Dieser Wasserdampf wird mit dem Passat weiter nach Westen getragen und regnet erneut ab („fliegende Flüsse“)."},
@@ -299,13 +310,13 @@ const FAELLE = [
  ]
 },
 {
- id: "B", kurz: "Thüringer Wald", w: 1090, titel: "Der Brotbaum stürzt",
+ id: "B", kurz: "Thüringer Wald", titel: "Der Brotbaum stürzt",
  raum: "Thüringer Wald · Fichtenforst der Mittelgebirge · lokal",
  zirk: "Westwindzirkulation, blockierende Hochdrucklagen",
  frage: "Warum ist die Fichte im Thüringer Wald so verwundbar?",
  nodes: [
   {id:"b1", t:"Globale\nErwärmung", y:"k", x:0, r:0, i:"Anstieg der globalen Mitteltemperatur; in Mitteleuropa steigen Temperatur und Verdunstung besonders im Sommer."},
-  {id:"b2", t:"Blockadelagen /\ngestörte Westwinddrift", y:"k", x:1, r:0, i:"Stationäre Hochdruckgebiete blockieren die Westwinddrift, Tiefs mit Regen ziehen vorbei. Ob die Erwärmung solche Lagen häufiger macht, ist wissenschaftlich umstritten."},
+  {id:"b2", t:"Blockadelagen,\ngestörte Westwinde", y:"k", x:1, r:0, i:"Stationäre Hochdruckgebiete blockieren die Westwinddrift, Tiefs mit Regen ziehen vorbei. Ob die Erwärmung solche Lagen häufiger macht, ist wissenschaftlich umstritten."},
   {id:"b3", t:"Hitze und\nDürre", y:"g", x:2, r:0, i:"Trockenjahre 2018–2020 und 2022 mit hohen Temperaturen und geringem Niederschlag in der Vegetationsperiode."},
   {id:"b4", t:"Wasserstress\nder Fichte", y:"g", x:3, r:0, i:"Die Fichte wurzelt flach. Trocknet der Oberboden aus, gerät sie schnell unter Wasserstress."},
   {id:"b5", t:"Harzfluss\n(Abwehr)", y:"g", x:3, r:1, i:"Mit Harz wehrt die Fichte einbohrende Käfer ab. Bei Wassermangel sinkt der Harzdruck."},
@@ -326,8 +337,8 @@ const FAELLE = [
   {f:"b9",to:"b6",p:"+",i:"Viel gleichartiges Brutmaterial auf großer Fläche → ideale Bedingungen für Massenvermehrung."},
   {f:"b6",to:"b7",p:"+",i:"Mehr Käfer → mehr absterbende Bäume."},
   {f:"b7",to:"b6",p:"+",i:"Frisch absterbende Bäume liefern weiteren Brutraum."},
-  {f:"b7",to:"b8",p:"+",i:"Mehr Kahlfläche → wärmeres, trockeneres Bestandsklima an den Rändern.", bend:0},
-  {f:"b8",to:"b4",p:"+",i:"Wärmeres Bestandsklima → mehr Wasserstress der verbliebenen Fichten.", bend:230},
+  {f:"b7",to:"b8",p:"+",i:"Mehr Kahlfläche → wärmeres, trockeneres Bestandsklima an den Rändern."},
+  {f:"b8",to:"b4",p:"+",i:"Wärmeres Bestandsklima → mehr Wasserstress der verbliebenen Fichten."},
   {f:"b6",to:"b11",p:"+",i:"Mehr Befall → mehr Einsatz von Schadholzentnahme."},
   {f:"b11",to:"b6",p:"-",i:"Schnelle Entnahme befallener Bäume → weniger Käfer."},
   {f:"b10",to:"b9",p:"-",i:"Mehr Waldumbau → weniger Fichten-Reinbestand."}
@@ -365,7 +376,7 @@ const FAELLE = [
   {id:"c4", t:"Korallenbleiche", y:"g", x:1, r:2, i:"Bei Hitzestress stoßen Korallen ihre symbiotischen Algen (Zooxanthellen) ab, die ihnen Farbe und den größten Teil ihrer Nahrung liefern."},
   {id:"c5", t:"Lebende\nKorallenbedeckung", y:"s", x:2, r:2, i:"Anteil der Riffoberfläche, die von lebenden Korallen bedeckt ist. Sie bauen das Riff und bieten Lebensraum."},
   {id:"c6", t:"Algen-\nbewuchs", y:"g", x:3, r:2, i:"Großalgen besiedeln abgestorbene Korallenflächen und verhindern, dass sich Korallenlarven ansiedeln."},
-  {id:"c7", t:"Pflanzenfresser\n(z. B. Papageifische)", y:"g", x:3, r:1, i:"Weidende Fische und Seeigel halten den Algenbewuchs kurz."},
+  {id:"c7", t:"Pflanzenfresser\n(Papageifische u. a.)", y:"g", x:3, r:1, i:"Weidende Fische und Seeigel halten den Algenbewuchs kurz."},
   {id:"c8", t:"Überfischung", y:"m", x:3, r:0, i:"Entnahme von Rifffischen, darunter der Pflanzenfresser."},
   {id:"c9", t:"Nährstoffeintrag\n(Abwasser, Dünger)", y:"m", x:3, r:3, i:"Nährstoffe aus Landwirtschaft und Abwasser fördern das Algenwachstum."},
   {id:"c10", t:"Ozean-\nversauerung", y:"g", x:0, r:2, i:"Gelöstes CO₂ senkt den pH-Wert und die Verfügbarkeit von Carbonat."},
@@ -436,7 +447,7 @@ const FAELLE = [
   {f:"d7",to:"d6",p:"+",i:"Weniger Eis → langfristig weniger Schmelzwasser. Daraus folgt Peak Water."},
   {f:"d6",to:"d8",p:"+",i:"Mehr Schmelzwasser → mehr Wasser im Unterlauf (vor allem in der Trockenzeit)."},
   {f:"d9",to:"d8",p:"+",i:"Mehr Monsunregen → mehr Wasser im Unterlauf."},
-  {f:"d1",to:"d9",p:"?",i:"Unsicher: Wärmere Luft kann mehr Wasserdampf halten, die Monsunzirkulation reagiert aber regional verschieden; zudem schwächt El Niño den indischen Monsun häufig ab.", bend:40},
+  {f:"d1",to:"d9",p:"?",i:"Unsicher: Wärmere Luft kann mehr Wasserdampf halten, die Monsunzirkulation reagiert aber regional verschieden; zudem schwächt El Niño den indischen Monsun häufig ab."},
   {f:"d6",to:"d10",p:"+",i:"Mehr Schmelzwasser → wachsende Gletscherseen → mehr Ausbruchsrisiko."},
   {f:"d11",to:"d8",p:"-",i:"Mehr Entnahme → weniger verfügbares Wasser."}
  ],
@@ -532,12 +543,169 @@ const QUELLEN = [
 
 if (typeof module !== "undefined") module.exports = {FAELLE, NETZ, SCHWELLEN, FAKTEN, QUELLEN};
 
+// Erweiterung: Geofaktoren-Vernetzung (Klima, Relief, geologischer Bau, Boden, Wasser, Vegetation/Tierwelt, Mensch)
+// sp = Sphäre / Geofaktor: atmo, relief, litho, pedo, hydro, bio, anthro
+const SPH = {
+ atmo:  {t:"Klima, Atmosphäre", k:"Klima"},
+ relief:{t:"Relief", k:"Relief"},
+ litho: {t:"Gestein, geologischer Bau", k:"Gestein"},
+ pedo:  {t:"Boden", k:"Boden"},
+ hydro: {t:"Wasser", k:"Wasser"},
+ bio:   {t:"Vegetation, Tierwelt", k:"Vegetation/Tiere"},
+ anthro:{t:"Mensch", k:"Mensch"}
+};
+const SPMAP = {
+ a1:"atmo",a2:"atmo",a3:"atmo",a4:"atmo",a5:"pedo",a6:"bio",a7:"bio",a8:"anthro",a9:"bio",a10:"bio",
+ b1:"atmo",b2:"atmo",b3:"atmo",b4:"bio",b5:"bio",b6:"bio",b7:"bio",b8:"atmo",b9:"anthro",b10:"anthro",b11:"anthro",
+ c0:"anthro",c1:"atmo",c2:"atmo",c3:"hydro",c4:"bio",c5:"bio",c6:"bio",c7:"bio",c8:"anthro",c9:"anthro",c10:"hydro",c11:"litho",
+ d1:"atmo",d2:"anthro",d3:"hydro",d4:"atmo",d5:"atmo",d6:"hydro",d7:"hydro",d8:"hydro",d9:"atmo",d10:"hydro",d11:"anthro"
+};
+const EXT = {
+ A: {
+  nodes: [
+   {id:"a11", t:"Anden als\nRelief-Barriere", y:"g", sp:"relief", i:"Die Anden sind mit rund 7.200 km das längste Gebirge der Erde. Sie blockieren die Luftströmung nach Westen: Die feuchten Passatwinde und „fliegenden Flüsse“ werden nach Süden umgelenkt (Südamerikanischer Low-Level-Jet). In Modellversuchen ohne Anden sinkt der Niederschlag in weiten Teilen des Amazonasbeckens (Insel et al. 2009)."},
+   {id:"a12", t:"Nährstoffvorrat\nim Oberboden", y:"g", sp:"pedo", i:"Die vorherrschenden Böden der Terra firme sind tiefgründig verwitterte Ferralsole (Oxisole) und Acrisole. Sie sind sauer (pH etwa 4,2–4,9), haben eine geringe Austauschkapazität und nur einen dünnen humosen Oberboden. Die Nährstoffe stecken überwiegend in der Biomasse, nicht im Boden."},
+   {id:"a13", t:"Nährstoffkreislauf\n(Streu, Mykorrhiza)", y:"s", sp:"bio", i:"Fallendes Laub wird rasch zersetzt; Pilze (Mykorrhiza) an den Wurzeln nehmen die freiwerdenden Nährstoffe sofort wieder auf. So hält der Wald seine Nährstoffe im System, obwohl der Boden arm ist."},
+   {id:"a14", t:"Bodenerosion,\nAuswaschung", y:"g", sp:"pedo", i:"Ohne schützendes Kronendach treffen tropische Starkregen direkt auf den Boden. Nach Rodung gehen Nährstoffe durch Brand, Erosion, Auswaschung und Ernte verloren; schlecht bewirtschaftete Weiden verlieren rasch an Fruchtbarkeit."},
+   {id:"a15", t:"Andensedimente\n(Weißwasser, Várzea)", y:"g", sp:"litho", i:"Geologischer Bau: Das Becken liegt zwischen alten, tief abgetragenen Schilden (Guayana- und Brasilianischer Schild) und den jungen Anden. Flüsse aus den Anden führen trübes, sedimentreiches „Weißwasser“ (z. B. Solimões, Madeira) und lagern in den Überschwemmungsauen (Várzea) fruchtbare Sedimente ab. Flüsse aus alten Schild- und Sandgebieten sind „Schwarzwasser“ (Rio Negro): klar, sauer, durch Huminstoffe aus nährstoffarmen Podsolen braun gefärbt."},
+   {id:"a16", t:"Abfluss und\nFlusspegel", y:"g", sp:"hydro", i:"Der Amazonas ist das abflussreichste Flusssystem der Erde. Der Pegel bei Manaus schwankt im Jahresgang um mehrere Meter; in den Dürrejahren 2023 und 2024 fiel er auf Rekordtiefstände."}
+  ],
+  edges: [
+   {f:"a11",to:"a4",p:"+",i:"Die Anden lenken feuchte Luft um und erzwingen Konvergenz und Aufstieg am Andenrand. Ohne Anden wäre der Niederschlag in weiten Teilen des Beckens geringer (Modell: Insel et al. 2009)."},
+   {f:"a11",to:"a15",p:"+",i:"Das junge, steile Gebirge wird stark abgetragen; Flüsse transportieren die Sedimente ins Tiefland."},
+   {f:"a4",to:"a16",p:"+",i:"Mehr Niederschlag → höherer Abfluss und höhere Pegel."},
+   {f:"a16",to:"a15",p:"+",i:"Hochwasser verteilen die Andensedimente in den Überschwemmungsauen (Várzea)."},
+   {f:"a15",to:"a12",p:"+",i:"Wo junge Sedimente abgelagert werden (Várzea), ist der Boden nährstoffreich. Auf der Terra firme mit alten Ferralsolen fehlt diese Nachlieferung."},
+   {f:"a7",to:"a13",p:"+",i:"Mehr Wald → mehr Streu und intakte Wurzel-Pilz-Netze."},
+   {f:"a13",to:"a12",p:"+",i:"Rasche Zersetzung der Streu hält den humosen Oberboden mit Nährstoffen versorgt."},
+   {f:"a12",to:"a7",p:"+",i:"Mehr Nährstoffe → besseres Wachstum und schnellere Wiederbewaldung (Sekundärwald)."},
+   {f:"a7",to:"a14",p:"-",i:"Das Kronendach fängt Starkregen ab, Wurzeln halten den Boden: Mehr Wald → weniger Erosion und Auswaschung."},
+   {f:"a14",to:"a12",p:"-",i:"Erosion und Auswaschung tragen den dünnen, nährstoffhaltigen Oberboden ab."}
+  ],
+  daten: [["Böden der Terra firme","Ferralsole/Oxisole und Acrisole: stark verwittert, sauer (pH ca. 4,2–4,9), nährstoffarm"],["Wasserfarben (Sioli)","Weißwasser aus den Anden (Sichttiefe 0,1–0,5 m), Schwarzwasser wie der Rio Negro (1,3–2,3 m)"]],
+  text: "Die Geofaktoren sind eng verzahnt. Das Relief der Anden lenkt die Feuchte und liefert Sedimente. Der geologische Bau entscheidet über das Wasser der Flüsse: Weißwasser aus den jungen Anden ist sedimentreich und düngt die Auen, Schwarzwasser wie der Rio Negro kommt aus nährstoffarmen Sand- und Podsolgebieten der alten Schilde. Die Böden der Terra firme sind tiefgründig verwittert und arm. Der Wald überlebt nur, weil er seine Nährstoffe in einem kurzen Kreislauf aus Streu, Pilzen und Wurzeln hält. Wird er gerodet, bricht dieser Kreislauf ab, und Brand, Erosion und Auswaschung entziehen dem Standort die Nährstoffe.",
+  auftrag: "Ordnen Sie jede Karte einem Geofaktor zu (Klima, Relief, Gestein, Boden, Wasser, Vegetation/Tiere, Mensch). Erläutern Sie, wie Relief und geologischer Bau über Wasser und Boden die Vegetation beeinflussen."
+ },
+ B: {
+  nodes: [
+   {id:"b12", t:"Relief: Kammgebirge\nbis 983 m", y:"g", sp:"relief", i:"Der Thüringer Wald ist ein schmales Kammgebirge mit dem Großen Beerberg (983 m) als höchstem Punkt. Mit zunehmender Höhe sinkt die Temperatur um etwa 0,5 °C je 100 m; in den Hochlagen beträgt das Jahresmittel nur 4–5 °C. Die Südwestseite liegt im Luv der Westwinde."},
+   {id:"b13", t:"Steigungsregen\n(Stau im Luv)", y:"k", sp:"atmo", i:"Feuchte Westwindluft wird am Gebirge zum Aufsteigen gezwungen. Der Niederschlag steigt von rund 800 mm in 400 m Höhe auf über 1.200 mm in den Gipfellagen; an Stauhängen im Südwesten werden über 1.200 mm erreicht."},
+   {id:"b14", t:"Basenarmes Gestein\n(Porphyr, Granit)", y:"g", sp:"litho", i:"Geologischer Bau: Das Gebirge ist eine Hochscholle aus Gesteinen des variszischen Grundgebirges und des Rotliegenden – Vulkanite (Porphyre), Konglomerate, Sandsteine, Granit und Schiefer. Diese Gesteine liefern bei der Verwitterung wenig basische Nährstoffe (Calcium, Magnesium)."},
+   {id:"b15", t:"Boden: Wasser-\nund Basenvorrat", y:"g", sp:"pedo", i:"Auf den Silikatgesteinen entstehen flach- bis mittelgründige, skelettreiche, saure Braunerden, in Hochlagen mit Podsolierung. Sie speichern wenig Wasser. Flachgründige Standorte sind deutlich anfälliger für Trockenstress."},
+   {id:"b16", t:"Säureeinträge\n(Schwefel, Stickst.)", y:"m", sp:"anthro", i:"Saurer Regen hat die ohnehin basenarmen Böden der Mittelgebirge seit dem 20. Jahrhundert zusätzlich versauert; heute stehen Stickstoffeinträge im Vordergrund. Mit Kalkung versucht man gegenzusteuern."},
+   {id:"b17", t:"Laubmischwald-\nanteil (Buche u. a.)", y:"s", sp:"bio", i:"Natürlicherweise wären große Teile des Thüringer Waldes mit Buchen- und Bergmischwäldern bedeckt; Fichten kämen nur in den Hochlagen natürlich vor. Im nordwestlichen Thüringer Wald herrschen noch großflächig Buchenwälder."},
+   {id:"b18", t:"Wildbestand\n(Reh, Rothirsch)", y:"g", sp:"bio", i:"Rehe und Rothirsche fressen Knospen und Triebe junger Laubbäume (Verbiss). Hohe Wildbestände bremsen deshalb den Aufbau von Mischwäldern."}
+  ],
+  edges: [
+   {f:"b12",to:"b13",p:"+",i:"Je höher und quer zur Windrichtung das Gebirge, desto stärker der Steigungsregen."},
+   {f:"b13",to:"b3",p:"-",i:"Mehr Niederschlag in den Kammlagen → geringeres Dürrerisiko. Tieflagen und Leeseiten sind daher stärker gefährdet."},
+   {f:"b12",to:"b6",p:"-",i:"Kühlere Hochlagen → kürzere Entwicklungszeit, weniger Käfergenerationen pro Jahr."},
+   {f:"b14",to:"b15",p:"-",i:"Basenarmes, hartes Gestein → flachgründige, saure, schlecht speichernde Böden."},
+   {f:"b15",to:"b4",p:"-",i:"Mehr Wasserspeicher im Boden → weniger Wasserstress in Trockenphasen."},
+   {f:"b16",to:"b15",p:"-",i:"Säureeinträge → weitere Versauerung und Nährstoffverlust des Bodens."},
+   {f:"b10",to:"b17",p:"+",i:"Waldumbau erhöht den Anteil von Buche und anderen Laubbäumen."},
+   {f:"b17",to:"b6",p:"-",i:"Der Buchdrucker befällt nur Fichten: Mehr Laubbäume → weniger Brutraum."},
+   {f:"b18",to:"b17",p:"-",i:"Hoher Wildbestand → mehr Verbiss junger Laubbäume → langsamerer Mischwald-Aufbau."},
+   {f:"b7",to:"b17",p:"?",i:"Unsicher: Auf Kahlflächen kann sich Laubwald natürlich ansiedeln (z. B. Birke, Eberesche), ob und wie schnell, hängt von Samenquellen, Wild und Standort ab."}
+  ],
+  daten: [["Niederschlag nach Höhe","ca. 800 mm (400 m) bis über 1.200 mm (Gipfellagen)"],["Temperatur Hochlagen","Jahresmittel 4–5 °C; Abnahme ca. 0,5 °C je 100 m"]],
+  text: "Relief, Gestein und Boden erklären, warum der Fichtenforst so unterschiedlich gefährdet ist. Die Kammlagen erhalten durch Steigungsregen über 1.200 mm Niederschlag und sind kühl, Tieflagen und Leeseiten dagegen trockener und wärmer. Die harten, basenarmen Silikatgesteine verwittern zu flachgründigen, sauren Braunerden mit geringem Wasserspeicher. Saurer Regen hat sie zusätzlich versauert. Natürlich wären weite Teile mit Buchen- und Bergmischwald bedeckt, Fichten kämen vor allem in den Hochlagen vor. Ein Waldumbau zum Mischwald setzt deshalb an der natürlichen Vegetation an – wird aber durch Wildverbiss gebremst.",
+  auftrag: "Ordnen Sie jede Karte einem Geofaktor zu. Erklären Sie mithilfe von Relief, Gestein und Boden, warum Fichten in Tieflagen stärker gefährdet sind als in den Kammlagen."
+ },
+ C: {
+  nodes: [
+   {id:"c12", t:"Riffgerüst\n(Kalkbau)", y:"g", sp:"litho", i:"Korallenriffe sind Gesteinsbildner: Aus dem Kalk abgestorbener Korallen und Kalkalgen wächst über Jahrtausende ein massives Riffgerüst. Nach Darwin entstehen Atolle, wenn eine Vulkaninsel absinkt und das Riff nach oben weiterwächst."},
+   {id:"c13", t:"Wellenenergie\nan der Küste", y:"g", sp:"hydro", i:"Korallenriffe verringern die Wellenenergie im Mittel um 97 %, die Riffkrone allein um 86 % (Ferrario et al. 2014). Mehr als 100 Millionen Menschen profitieren von diesem Küstenschutz."},
+   {id:"c14", t:"Meeresspiegel-\nanstieg", y:"g", sp:"hydro", i:"Wärmeausdehnung des Meerwassers und schmelzendes Landeis lassen den Meeresspiegel steigen. Bis 2100 nimmt die Wassertiefe über Riffen allein dadurch um mindestens einen halben Meter zu."},
+   {id:"c15", t:"Wassertiefe\nüber dem Riff", y:"g", sp:"relief", i:"Relief des Meeresbodens: Riffkorallen brauchen flaches, lichtdurchflutetes Wasser. Ob ein Riff mit dem Meeresspiegel Schritt hält („keep-up“), aufholt („catch-up“) oder ertrinkt („give-up“), hängt von seiner Wachstumsrate ab."},
+   {id:"c16", t:"Sedimenteintrag\n(Rodung, Äcker)", y:"m", sp:"anthro", i:"Nach Rodung und bei intensiver Landwirtschaft spülen Flüsse Bodenmaterial ins Meer. Schätzungen zufolge sind rund 41 % der Korallenriffe weltweit vom Sedimenteintrag betroffen."},
+   {id:"c17", t:"Lichtangebot\nam Riff", y:"g", sp:"hydro", i:"Die symbiotischen Algen der Korallen brauchen Licht für die Photosynthese. Trübung durch Sediment und größere Wassertiefe verringern das Licht."},
+   {id:"c19", t:"Dornenkronen-\nseestern", y:"g", sp:"bio", i:"Der Dornenkronenseestern frisst Korallenpolypen. Nährstoffe fördern Phytoplanktonblüten, die Nahrung seiner Larven – Massenvermehrungen werden wahrscheinlicher."}
+  ],
+  edges: [
+   {f:"c5",to:"c12",p:"+",i:"Lebende Korallen produzieren Kalk → das Riffgerüst wächst."},
+   {f:"c11",to:"c12",p:"+",i:"Gute Kalkbildung → stabiles, wachsendes Riffgerüst."},
+   {f:"c12",to:"c13",p:"-",i:"Ein hohes, intaktes Riffgerüst bricht die Wellen: weniger Wellenenergie an der Küste (−97 % im Mittel)."},
+   {f:"c1",to:"c14",p:"+",i:"Erwärmung → Wärmeausdehnung und Eisschmelze → steigender Meeresspiegel."},
+   {f:"c14",to:"c15",p:"+",i:"Steigender Meeresspiegel → mehr Wasser über dem Riff."},
+   {f:"c12",to:"c15",p:"-",i:"Wächst das Riff nach oben, bleibt die Wassertiefe gering (keep-up)."},
+   {f:"c15",to:"c17",p:"-",i:"Tieferes Wasser → weniger Licht am Riff."},
+   {f:"c16",to:"c17",p:"-",i:"Sediment trübt das Wasser → weniger Licht."},
+   {f:"c17",to:"c5",p:"+",i:"Mehr Licht → mehr Photosynthese der Algen → gesündere Korallen."},
+   {f:"c9",to:"c19",p:"+",i:"Mehr Nährstoffe → mehr Phytoplankton → bessere Überlebenschancen der Seesternlarven."},
+   {f:"c19",to:"c5",p:"-",i:"Mehr Dornenkronenseesterne → mehr gefressene Korallen."}
+  ],
+  daten: [["Wellenschutz (Ferrario et al. 2014)","−97 % Wellenenergie, Riffkrone allein −86 %"],["Sedimenteintrag","rund 41 % der Riffe weltweit betroffen"],["Wassertiefe bis 2100","mind. +0,5 m allein durch Meeresspiegelanstieg"]],
+  text: "Korallenriffe sind ein Geoökosystem, in dem Lebewesen Gestein und Relief bilden. Ihr Kalkgerüst baut über Jahrtausende Inseln, Barriereriffe und Atolle auf und schützt Küsten: Im Mittel brechen Riffe 97 % der Wellenenergie. Damit das funktioniert, müssen die Korallen im flachen, klaren Wasser genug Licht erhalten und schneller nach oben wachsen, als der Meeresspiegel steigt. Sediment aus gerodeten Einzugsgebieten trübt das Wasser, Nährstoffe fördern Algen und den Dornenkronenseestern. So wirken Klima, Wasser, Boden an Land und Mensch zusammen.",
+  auftrag: "Ordnen Sie jede Karte einem Geofaktor zu. Erläutern Sie die Schleife Korallen → Riffgerüst → Wassertiefe → Licht → Korallen und begründen Sie ihre Art."
+ },
+ D: {
+  nodes: [
+   {id:"d12", t:"Plattenkollision\n(Indien–Eurasien)", y:"g", sp:"litho", i:"Geologischer Bau: Die Indische Platte schiebt sich unter die Eurasische. Dadurch heben sich Himalaya und Tibetisches Plateau bis heute; entlang der Überschiebungen entstehen große Erdbeben."},
+   {id:"d13", t:"Relief: Hochgebirge,\nsteile Hänge", y:"g", sp:"relief", i:"Extreme Höhenunterschiede auf kurzer Strecke: vom Vorland unter 500 m bis auf über 8.000 m. Steile Hänge und tief eingeschnittene Täler prägen das Relief."},
+   {id:"d14", t:"Erdbeben", y:"g", sp:"litho", i:"Das Gorkha-Erdbeben in Nepal (25.4.2015, Magnitude 7,8) löste mindestens 25.000 Hangrutschungen aus. Im folgenden Monsun rutschten in den betroffenen Tälern 5- bis 8-mal mehr Hänge ab als zuvor."},
+   {id:"d15", t:"Hangrutschungen,\nMuren, Erosion", y:"g", sp:"relief", i:"Hangrutschungen sind der wichtigste Abtragungsprozess im Himalaya und die Hauptquelle des Flusssediments. Ausgelöst werden sie vor allem durch Monsunregen und Erdbeben."},
+   {id:"d16", t:"Permafrost-\nauftauen", y:"g", sp:"pedo", i:"Dauerhaft gefrorener Boden und Fels stabilisieren Moränen und Steilhänge. Taut er auf, verlieren sie Halt. Beim Ausbruch des South-Lhonak-Sees (Sikkim, 3.10.2023) stürzten 14,7 Mio. m³ gefrorene Moräne in den See; Permafrostauftauen trug vermutlich zur Instabilität bei."},
+   {id:"d17", t:"Vegetation,\nHöhenstufen", y:"s", sp:"bio", i:"Von tropischen Wäldern im Vorland über Bergwälder bis zu alpinen Matten: Die Vegetation ist in Höhenstufen gegliedert. Wurzeln stabilisieren Hänge. Mit der Erwärmung verschieben sich die Höhenstufen nach oben."}
+  ],
+  edges: [
+   {f:"d12",to:"d13",p:"+",i:"Die anhaltende Plattenkollision hebt das Gebirge → große Höhen, steile Hänge."},
+   {f:"d12",to:"d14",p:"+",i:"Spannungen an den Plattengrenzen entladen sich in Erdbeben."},
+   {f:"d13",to:"d9",p:"+",i:"Die Gebirgsbarriere zwingt feuchte Monsunluft zum Aufsteigen: starke Steigungsregen an der Südflanke, Regenschatten über Tibet. Wie stark das Hochland den Monsun antreibt, wird in der Forschung diskutiert (z. B. Boos & Kuang 2010)."},
+   {f:"d13",to:"d15",p:"+",i:"Steilere Hänge → höhere Rutschungsgefahr."},
+   {f:"d14",to:"d15",p:"+",i:"Erdbeben lockern Hänge – Gorkha 2015: mindestens 25.000 Rutschungen, im folgenden Monsun 5- bis 8-mal mehr als sonst."},
+   {f:"d9",to:"d15",p:"+",i:"Starkregen im Monsun durchfeuchten Hänge und lösen jedes Jahr zahlreiche Rutschungen aus."},
+   {f:"d5",to:"d16",p:"+",i:"Wärmere Luft → Permafrost taut auf."},
+   {f:"d16",to:"d15",p:"+",i:"Auftauender Untergrund verliert Halt → mehr Fels- und Moränenstürze."},
+   {f:"d16",to:"d10",p:"+",i:"Instabile Moränen können in Gletscherseen stürzen und Flutwellen auslösen (South Lhonak 2023)."},
+   {f:"d5",to:"d17",p:"?",i:"Wärmer → Höhenstufen und Waldgrenze verschieben sich nach oben; wie schnell, ist regional verschieden."},
+   {f:"d17",to:"d15",p:"-",i:"Dichte Vegetation und Wurzeln stabilisieren die Hänge → weniger Erosion."},
+   {f:"d11",to:"d17",p:"-",i:"Abholzung und Übernutzung der Hänge verringern die schützende Vegetation."}
+  ],
+  daten: [["Gorkha-Erdbeben 2015 (Mw 7,8)","mind. 25.000 Hangrutschungen; im folgenden Monsun 5–8× mehr als vorher"],["South-Lhonak-Ausbruch 3.10.2023","14,7 Mio. m³ gefrorene Moräne stürzten in den See; 55 Tote, 74 Vermisste, Teesta-III-Staudamm (1.200 MW) zerstört"]],
+  text: "Im Himalaya greifen innere und äußere Kräfte ineinander. Die Kollision der Indischen mit der Eurasischen Platte hebt das Gebirge und löst Erdbeben aus. Das steile Relief zwingt die Monsunluft zum Aufsteigen und erzeugt an der Südflanke starke Niederschläge. Monsunregen und Erdbeben lösen Hangrutschungen aus; nach dem Gorkha-Beben 2015 rutschten im folgenden Monsun fünf- bis achtmal mehr Hänge ab. Der Klimawandel kommt hinzu: Auftauender Permafrost destabilisiert Moränen, wie beim Ausbruch des South-Lhonak-Sees 2023, der 55 Menschen tötete und den Teesta-III-Staudamm zerstörte.",
+  auftrag: "Ordnen Sie jede Karte einem Geofaktor zu. Erläutern Sie das Zusammenwirken von geologischem Bau, Relief, Klima und Boden bei der Entstehung von Naturgefahren."
+ }
+};
+const EXT_QUELLEN = [
+ ["Amazonas-Böden (Oxisole, pH, Nährstoffkreislauf, MIT)","https://web.mit.edu/12.000/www/m2006/teams/evaenns/research.htm"],
+ ["Nährstoffverluste nach Rodung (Markewitz et al. 2004)","https://woodwellclimate.org/wp-content/uploads/2015/09/MarkewitzetalEcolAppl.04.pdf"],
+ ["Weiß-, Klar- und Schwarzwasser (Sioli, INPA)","https://repositorio.inpa.gov.br/bitstream/1/39010/1/p.7_001.pdf"],
+ ["Einfluss der Anden auf den Niederschlag (Insel et al. 2009)","https://link.springer.com/article/10.1007/s00382-009-0637-1"],
+ ["Andes–Amazon–Atlantic-Pfad (Beveridge et al. 2024, PNAS)","https://pmc.ncbi.nlm.nih.gov/articles/PMC11145265"],
+ ["Thüringer Wald: Geologie, Niederschlag, Temperatur (Peintinger & Beierkuhnlein 1999)","https://www.bayceer.uni-bayreuth.de/zan/de/pub/pub/89624/Peintinger_Beierkuhnlein_1999_Bayreuther_Forum_Oekologie.pdf"],
+ ["Thüringer Wald: Höhe, Niederschlag 1.200–1.300 mm (Schlüter 1969)","https://www.tuexenia.de/publications/mittflorsoz/Mitt_FlorSoz_1969_14_346-364.pdf"],
+ ["Böden im Schiefergebirge, Stau über 1.200 mm (Beierkuhnlein & Schmidt 1999)","https://www.biogeo.uni-bayreuth.de/biogeo/de/pub/pub/89626/Beierkuhnlein_Schmidt_1999_Bayreuther_Forum_Oekologie.pdf"],
+ ["Buchenwälder im NW-Thüringer Wald (Marstaller, Naturkundemuseum Erfurt)","https://www.zobodat.at/pdf/Veroeff-Natmus-Erfurt_28_0069-0094.pdf"],
+ ["Flachgründige Böden und Trockenstress (waldwissen.net)","https://www.waldwissen.net/de/waldwirtschaft/waldbau/standortskunde/gebirgsstandorte"],
+ ["Waldkalkung und Versauerung (Reif et al. 2014)","https://publikationen.ub.uni-frankfurt.de/files/45419/reif_et_al_2014_waldkalkung.pdf"],
+ ["Riffe und Wellenenergie (Ferrario et al. 2014, USGS)","https://pubs.usgs.gov/publication/70121533"],
+ ["Sedimenteintrag und Riffe (University of Queensland 2021)","https://www.news.uq.edu.au/2021-09-16-reforestation-could-help-save-coral-reefs-catastrophe"],
+ ["Sediment, Trübung und Licht (Nature Index)","https://www.nature.com/nature-index/topics/l4/sediment-impacts-on-coral-reef-ecosystems"],
+ ["Riffwachstum und Meeresspiegel (Cambridge Prisms)","https://resolve.cambridge.org/core/journals/cambridge-prisms-coastal-futures/article/quantifying-coral-reef-accretion-in-a-changing-world-approaches-challenges-and-emerging-opportunities/38EF8C9FC2B1664CC232CA45C9DA4B3E"],
+ ["Nährstoffe und Dornenkronenseestern (Canberra Times, Consensus Statement)","https://www.canberratimes.com.au/story/8716732/water-pollution-slowing-barrier-reefs-coral-recovery/"],
+ ["Gorkha-Erdbeben: 25.000 Rutschungen (USGS)","https://pubs.usgs.gov/publication/70195950"],
+ ["Erdbeben- und Monsunrutschungen in Nepal (Marc et al. 2019)","https://esurf.copernicus.org/articles/7/107/2019/esurf-7-107-2019.pdf"],
+ ["South-Lhonak-Ausbruch 2023 (Sattar et al. 2025, Science)","https://api.unil.ch/iris/server/api/core/bitstreams/8e6c0c1e-4ef1-4de4-b5ca-583103b5bfe2/content"],
+ ["Tibet-Plateau und Monsun (Boos & Kuang 2010, Nature)","https://www.pubmed.gov/20075917/"]
+];
+// zusammenführen
+FAELLE.forEach(F => {
+ const E = EXT[F.id]; if (!E) return;
+ F.nodes.forEach(n => { n.sp = SPMAP[n.id] || "bio"; });
+ F.nodes.push(...E.nodes); F.edges.push(...E.edges);
+ F.daten.push(...E.daten); F.text.push(E.text); F.auftraege.push(E.auftrag);
+});
+QUELLEN.push(...EXT_QUELLEN);
+if (typeof POS !== "undefined") FAELLE.forEach(F => F.nodes.forEach(n => { const p = POS[n.id]; if (p) { n.x = p[0]; n.r = p[1]; } }));
+if (typeof module !== "undefined") module.exports = {FAELLE, NETZ, SCHWELLEN, FAKTEN, QUELLEN, SPH};
+
 </script>
 <script>
 // Gemeinsamer SVG-Renderer für Wirkungsgefüge (PDF und Webseite)
 const GF = {
  BW: 182, BH: 60,
- pos(n){ return n.px != null ? [n.px, n.py] : [125 + 250 * n.x, 72 + 150 * n.r]; },
+ pos(n){ return n.px != null ? [n.px, n.py] : [120 + 240 * n.x, 70 + 140 * n.r]; },
  esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); },
  clip(cx, cy, tx, ty, w, h){
   const dx = tx - cx, dy = ty - cy;
@@ -564,7 +732,8 @@ const GF = {
   const [x, y] = GF.pos(n);
   const lines = n.t.split("\n");
   const ty = y - (lines.length - 1) * 9 + 5;
-  return `<g class="nd t-${n.y}" data-id="${n.id}" ${extra}><rect x="${x - GF.BW / 2}" y="${y - GF.BH / 2}" width="${GF.BW}" height="${GF.BH}" rx="10"/>` +
+  const stripe = n.sp ? `<rect class="sp sp-${n.sp}" x="${x - GF.BW / 2 + 3}" y="${y - GF.BH / 2 + 8}" width="6" height="${GF.BH - 16}" rx="3"/>` : "";
+  return `<g class="nd t-${n.y}" data-id="${n.id}" data-sp="${n.sp || ""}" ${extra}><rect x="${x - GF.BW / 2}" y="${y - GF.BH / 2}" width="${GF.BW}" height="${GF.BH}" rx="10"/>${stripe}` +
    lines.map((l, i) => `<text x="${x}" y="${ty + i * 18}" text-anchor="middle">${GF.esc(l)}</text>`).join("") + `<g class="badge"></g></g>`;
  },
  edgeSVG(F, e, idx, pos){
@@ -579,7 +748,7 @@ const GF = {
   return `<defs>${["pl","mi","qu"].map(c => `<marker id="ar-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah-${c}"/></marker>`).join("")}</defs>`;
  },
  graph(F, o = {}){
-  const W = o.w || F.w || 1000, H = o.h || 600;
+  const W = o.w || F.w || 1200, H = o.h || 700;
   const byId = Object.fromEntries(F.nodes.map(n => [n.id, n]));
   const pos = id => GF.pos(byId[id]);
   const edges = o.noEdges ? "" : F.edges.map((e, i) => GF.edgeSVG(F, e, i, pos)).join("");
@@ -614,7 +783,7 @@ if (typeof module !== "undefined") module.exports = GF;
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = GF.esc;
-const flat = t => t.replace(/-\n/g, "").replace(/\n/g, " ");
+const flat = t => t.replace(/-\n(und|oder) /g, "- $1 ").replace(/-\n(?=[A-ZÄÖÜ])/g, "-").replace(/-\n/g, "").replace(/\n/g, " ");
 const SYM = {"+":"+","-":"–","?":"?"};
 const TYP = {k:"Klimaantrieb / Zirkulation", g:"Geofaktor / Zustand", s:"Schlüsselelement", m:"Menschlicher Eingriff"};
 
@@ -663,8 +832,8 @@ function moveNodeEl(host, n){
 }
 
 /* ---------- 1 Fallräume ---------- */
-let cur = FAELLE[0], sel = null, sim = null, loopHL = null;
-const H = 600;
+let cur = FAELLE[0], sel = null, sim = null, loopHL = null, spHL = null;
+const H = 700;
 $("#cases").innerHTML = FAELLE.map(F => `<button class="btn casebtn" data-c="${F.id}" aria-pressed="false">${F.id} · ${F.kurz}<small>${F.titel}</small></button>`).join("");
 $("#cases").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b) loadCase(b.dataset.c); });
 
@@ -674,7 +843,7 @@ function drawCase(){
  applyMarks();
 }
 function loadCase(id){
- cur = FAELLE.find(F => F.id === id); sel = null; sim = null; loopHL = null;
+ cur = FAELLE.find(F => F.id === id); sel = null; sim = null; loopHL = null; spHL = null;
  $$("#cases [data-c]").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === id));
  $("#caseTitle").textContent = `${cur.id} · ${cur.titel}`;
  $("#caseRaum").textContent = `${cur.raum} · ${cur.zirk}`;
@@ -687,12 +856,43 @@ function loadCase(id){
  const L = GF.loops(cur);
  $("#loopList").innerHTML = L.map((l, i) => `<button class="btn loopbtn" data-l="${i}"><span class="chip ${l.typ === "?" ? "Q" : l.typ}">${l.typ}</span><span>${l.nodes.map(id => esc(flat(cur.nodes.find(n => n.id === id).t))).join(" → ")} → …</span></button>`).join("");
  $("#loopList").dataset.n = L.length;
- showInfo(null); simReset(); drawCase();
+ buildSph(); showInfo(null); simReset(); drawCase();
 }
+const SPK = Object.keys(SPH);
+function buildSph(){
+ const used = SPK.filter(k => cur.nodes.some(n => n.sp === k));
+ $("#spRow").innerHTML = `<span class="kv" style="margin:0 4px 0 0">Geofaktor:</span><button class="spbtn" data-sp="" aria-pressed="true">alle</button>` + used.map(k => `<button class="spbtn" data-sp="${k}" aria-pressed="false"><span class="spi sp-${k}"></span>${SPH[k].k}</button>`).join("");
+ const spOf = id => cur.nodes.find(n => n.id === id).sp;
+ const M = {}; cur.edges.forEach((e, i) => { const k = spOf(e.f) + ">" + spOf(e.to); (M[k] = M[k] || []).push(i); });
+ $("#mx").innerHTML = `<tr><th>von ↓ nach →</th>${used.map(k => `<th title="${SPH[k].t}"><span class="spi sp-${k}"></span>${SPH[k].k}</th>`).join("")}</tr>` +
+  used.map(a => `<tr><th style="text-align:left"><span class="spi sp-${a}"></span>${SPH[a].k}</th>${used.map(b => { const L = M[a + ">" + b] || []; return L.length ? `<td><button data-mx="${a}>${b}" aria-label="${L.length} Pfeile von ${SPH[a].t} nach ${SPH[b].t}">${L.length}</button></td>` : `<td class="z">·</td>`; }).join("")}</tr>`).join("");
+ $("#mx").dataset.m = JSON.stringify(M);
+}
+$("#spRow").addEventListener("click", e => {
+ const b = e.target.closest("[data-sp]"); if (!b) return;
+ $$("#spRow [data-sp]").forEach(x => x.setAttribute("aria-pressed", x === b));
+ const k = b.dataset.sp; loopHL = null; sim = null;
+ if (!k) { spHL = null; showInfo(null); applyMarks(); return; }
+ const ids = cur.nodes.filter(n => n.sp === k).map(n => n.id);
+ const edges = cur.edges.map((e, i) => (ids.includes(e.f) || ids.includes(e.to)) ? i : -1).filter(i => i >= 0);
+ const nodes = [...new Set([...ids, ...edges.flatMap(i => [cur.edges[i].f, cur.edges[i].to])])];
+ spHL = {nodes, edges}; applyMarks();
+ const outS = new Set(), inS = new Set();
+ edges.forEach(i => { const e = cur.edges[i], a = cur.nodes.find(n => n.id === e.f).sp, c = cur.nodes.find(n => n.id === e.to).sp; if (a === k && c !== k) outS.add(SPH[c].k); if (c === k && a !== k) inS.add(SPH[a].k); });
+ $("#infoPanel").innerHTML = `<div class="kv">Geofaktor</div><h3><span class="spi sp-${k}"></span>${SPH[k].t}</h3><p>${ids.map(id => esc(flat(cur.nodes.find(n => n.id === id).t))).join(" · ")}</p><p class="note">Wird beeinflusst von: ${[...inS].join(", ") || "–"}<br>Wirkt auf: ${[...outS].join(", ") || "–"}</p>`;
+});
+$("#mx").addEventListener("click", e => {
+ const b = e.target.closest("[data-mx]"); if (!b) return;
+ const M = JSON.parse($("#mx").dataset.m), L = M[b.dataset.mx], [a, c] = b.dataset.mx.split(">");
+ loopHL = null; sim = null; spHL = {edges: L, nodes: [...new Set(L.flatMap(i => [cur.edges[i].f, cur.edges[i].to]))]}; applyMarks();
+ $$("#spRow [data-sp]").forEach(x => x.setAttribute("aria-pressed", false));
+ $("#infoPanel").innerHTML = `<div class="kv">${SPH[a].t} → ${SPH[c].t}</div><h3>${L.length} Wirkungsbeziehung${L.length === 1 ? "" : "en"}</h3>` + L.map(i => { const ed = cur.edges[i]; return `<p><b>${esc(flat(cur.nodes.find(n => n.id === ed.f).t))} → ${esc(flat(cur.nodes.find(n => n.id === ed.to).t))}</b> (${SYM[ed.p]}): ${esc(ed.i)}</p>`; }).join("");
+ document.getElementById("infoPanel").scrollIntoView({block: "nearest", behavior: "smooth"});
+});
 function showInfo(obj){
  const p = $("#infoPanel");
  if (!obj) { p.innerHTML = `<h3>${esc(cur.frage)}</h3><p>${esc(cur.text[0].split(". ").slice(0, 2).join(". "))}.</p><p class="note">Tippen Sie auf eine Karte oder einen Pfeil.</p>`; return; }
- if (obj.kind === "n") { const n = obj.n; p.innerHTML = `<div class="kv">${TYP[n.y]}</div><h3>${esc(flat(n.t))}</h3><p>${esc(n.i)}</p>` +
+ if (obj.kind === "n") { const n = obj.n; p.innerHTML = `<div class="kv">${TYP[n.y]}${n.sp ? ` · <span class="spi sp-${n.sp}"></span>${SPH[n.sp].t}` : ""}</div><h3>${esc(flat(n.t))}</h3><p>${esc(n.i)}</p>` +
   `<p class="note">Wirkt auf: ${cur.edges.filter(e => e.f === n.id).map(e => `${SYM[e.p]} ${esc(flat(cur.nodes.find(m => m.id === e.to).t))}`).join(" · ") || "–"}<br>Wird beeinflusst von: ${cur.edges.filter(e => e.to === n.id).map(e => `${esc(flat(cur.nodes.find(m => m.id === e.f).t))} (${SYM[e.p]})`).join(" · ") || "–"}</p>`; }
  else { const e = obj.e, a = cur.nodes.find(n => n.id === e.f), b = cur.nodes.find(n => n.id === e.to);
   p.innerHTML = `<div class="kv">Pfeil „${SYM[e.p]}“ · ${e.p === "+" ? "gleichsinnig" : e.p === "-" ? "gegensinnig" : "unsicher"}</div><h3>${esc(flat(a.t))} → ${esc(flat(b.t))}</h3><p>${esc(e.i)}</p>`; }
@@ -702,6 +902,11 @@ function applyMarks(){
  st.querySelectorAll(".nd").forEach(g => { g.classList.toggle("sel", sel && sel.kind === "n" && sel.n.id === g.dataset.id); g.querySelector(".badge").innerHTML = ""; g.classList.remove("dim"); });
  st.querySelectorAll(".ed").forEach(g => { g.classList.remove("sel", "act", "dim"); });
  if (sel && sel.kind === "e") st.querySelector(`.ed[data-i="${sel.i}"]`)?.classList.add("sel");
+ if (spHL) {
+  st.querySelectorAll(".nd").forEach(g => g.classList.toggle("dim", !spHL.nodes.includes(g.dataset.id)));
+  st.querySelectorAll(".ed").forEach(g => g.classList.toggle("dim", !spHL.edges.includes(+g.dataset.i)));
+  spHL.edges.forEach(i => st.querySelector(`.ed[data-i="${i}"]`)?.classList.add("sel"));
+ }
  if (loopHL) {
   st.querySelectorAll(".nd").forEach(g => g.classList.toggle("dim", !loopHL.nodes.includes(g.dataset.id)));
   st.querySelectorAll(".ed").forEach(g => g.classList.toggle("dim", !loopHL.edges.includes(+g.dataset.i)));
@@ -725,18 +930,18 @@ $("#stage").addEventListener("click", e => {
 $("#resetLayout").onclick = () => { cur.nodes.forEach(n => { delete n.px; delete n.py; }); drawCase(); };
 $("#loopList").addEventListener("click", e => {
  const b = e.target.closest("[data-l]"); if (!b) return;
- const l = GF.loops(cur)[+b.dataset.l]; loopHL = l; sim = null; applyMarks();
+ const l = GF.loops(cur)[+b.dataset.l]; loopHL = l; sim = null; spHL = null; applyMarks();
  const neg = l.edges.filter(i => cur.edges[i].p === "-").length;
  $("#infoPanel").innerHTML = `<div class="kv">Rückkopplungsschleife</div><h3><span class="chip ${l.typ === "?" ? "Q" : l.typ}">${l.typ}</span>${l.typ === "R" ? "verstärkend" : l.typ === "B" ? "ausgleichend" : "unsicher"}</h3><p>${l.nodes.map(id => esc(flat(cur.nodes.find(n => n.id === id).t))).join(" → ")} → zurück zum Anfang.</p><p>${neg} „–“-Pfeil${neg === 1 ? "" : "e"} → ${neg % 2 ? "ungerade" : "gerade"} → ${l.typ === "R" ? "Eine Veränderung schaukelt sich auf. Solche Schleifen können ein System über einen Kipppunkt treiben." : l.typ === "B" ? "Eine Veränderung wird gedämpft. Solche Schleifen stabilisieren das System." : "Ein unsicherer Pfeil macht die Wirkung offen."}</p>`;
 });
-$("#loopsHide").onclick = () => { loopHL = null; applyMarks(); };
+$("#loopsHide").onclick = () => { loopHL = null; spHL = null; $$("#spRow [data-sp]").forEach(x => x.setAttribute("aria-pressed", x.dataset.sp === "")); applyMarks(); };
 
 /* Simulation */
 let simDir = 1;
 $("#simUp").onclick = () => { simDir = 1; $("#simUp").setAttribute("aria-pressed", true); $("#simDn").setAttribute("aria-pressed", false); simReset(); };
 $("#simDn").onclick = () => { simDir = -1; $("#simDn").setAttribute("aria-pressed", true); $("#simUp").setAttribute("aria-pressed", false); simReset(); };
 $("#simNode").onchange = simReset;
-function simReset(){ sim = null; $("#simLog").innerHTML = ""; applyMarks(); }
+function simReset(){ sim = null; spHL = null; $("#simLog").innerHTML = ""; applyMarks(); }
 const word = s => s === 1 ? "steigt ↑" : s === -1 ? "sinkt ↓" : s === "±" ? "widersprüchlich ±" : "offen ?";
 function simStep(){
  loopHL = null;
@@ -807,14 +1012,14 @@ function thermo(){
 $("#tempR").oninput = thermo; thermo();
 
 /* ---------- 3 Werkstatt ---------- */
-const W = {nodes: [], edges: [], w: 1000, kurz: "Werkstatt"}, hist = [];
+const W = {nodes: [], edges: [], w: 1200, kurz: "Werkstatt"}, hist = [];
 let mode = "move", pol = "+", linkFrom = null, tplId = "", nid = 1;
 $("#wsTpl").insertAdjacentHTML("beforeend", FAELLE.map(F => `<option value="${F.id}">Legekarten ${F.id} · ${F.kurz}</option>`).join(""));
 const snap = () => { hist.push(JSON.stringify({n: W.nodes, e: W.edges})); if (hist.length > 50) hist.shift(); };
 function wsDraw(){
- $("#wsStage").innerHTML = GF.graph(W, {w: 1000, h: 600, label: "Eigenes Wirkungsgefüge"});
+ $("#wsStage").innerHTML = GF.graph(W, {w: 1200, h: 700, label: "Eigenes Wirkungsgefüge"});
  if (linkFrom) $("#wsStage").querySelector(`.nd[data-id="${linkFrom}"]`)?.classList.add("sel");
- if (!W.nodes.length) $("#wsStage svg").insertAdjacentHTML("beforeend", `<text x="500" y="300" text-anchor="middle" style="fill:var(--muted);font-size:20px">Vorlage laden oder Karte hinzufügen</text>`);
+ if (!W.nodes.length) $("#wsStage svg").insertAdjacentHTML("beforeend", `<text x="600" y="350" text-anchor="middle" style="fill:var(--muted);font-size:20px">Vorlage laden oder Karte hinzufügen</text>`);
  wsLoops();
 }
 function wsLoops(){
@@ -827,10 +1032,10 @@ function wsLoad(){
  W.edges = [];
  if (!F) { W.nodes = []; wsDraw(); return; }
  // Karten gemischt auslegen
- const slots = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) slots.push([125 + 250 * c, 75 + 150 * r]);
+ const slots = []; for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) slots.push([120 + 240 * c, 70 + 140 * r]);
  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
  slots.sort(() => rnd() - 0.5);
- W.nodes = F.nodes.map((n, i) => ({id: n.id, t: n.t, y: n.y, px: slots[i][0], py: slots[i][1]}));
+ W.nodes = F.nodes.map((n, i) => ({id: n.id, t: n.t, y: n.y, sp: n.sp, px: slots[i][0], py: slots[i][1]}));
  wsDraw();
 }
 $("#wsLoad").onclick = wsLoad;
@@ -839,7 +1044,7 @@ $("#wsAdd").onclick = () => {
  snap();
  const words = t.split(" "); let a = "", b = "";
  words.forEach(w => { if ((a + " " + w).trim().length <= 20 && !b) a = (a + " " + w).trim(); else b = (b + " " + w).trim(); });
- const free = [...Array(16).keys()].map(k => [125 + 250 * (k % 4), 75 + 150 * Math.floor(k / 4)]).find(([x, y]) => !W.nodes.some(n => Math.abs(n.px - x) < 100 && Math.abs(n.py - y) < 60)) || [500, 300];
+ const free = [...Array(25).keys()].map(k => [120 + 240 * (k % 5), 70 + 140 * Math.floor(k / 5)]).find(([x, y]) => !W.nodes.some(n => Math.abs(n.px - x) < 100 && Math.abs(n.py - y) < 60)) || [600, 350];
  W.nodes.push({id: "u" + nid++, t: b ? a + "\n" + b : a, y: $("#wsType").value, px: free[0], py: free[1]});
  $("#wsText").value = ""; wsDraw();
 };
@@ -890,7 +1095,7 @@ $("#wsImport").onclick = () => {
  try { const o = JSON.parse($("#wsCode").value);
   if (!Array.isArray(o.karten) || !Array.isArray(o.pfeile)) throw 0;
   snap(); tplId = typeof o.vorlage === "string" ? o.vorlage : "";
-  W.nodes = o.karten.filter(k => k && typeof k.t === "string").map(k => ({id: String(k.id), t: String(k.t).slice(0, 60), y: "kgsm".includes(k.y) ? k.y : "g", px: +k.x || 500, py: +k.z || 300}));
+  W.nodes = o.karten.filter(k => k && typeof k.t === "string").map(k => ({id: String(k.id), t: String(k.t).slice(0, 60), y: "kgsm".includes(k.y) ? k.y : "g", px: +k.x || 600, py: +k.z || 350}));
   const ids = new Set(W.nodes.map(n => n.id));
   W.edges = o.pfeile.filter(e => e && ids.has(String(e.f)) && ids.has(String(e.to))).map(e => ({f: String(e.f), to: String(e.to), p: ["+", "-", "?"].includes(e.p) ? e.p : "+"}));
   nid = W.nodes.length + 100; $("#wsMsg").textContent = "Geladen."; wsDraw();
