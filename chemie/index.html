@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geben &amp; Nehmen – Chemie Klasse 10</title>
+<style>
+/* VOICE: klar, ermutigend, wie ein gutes Chemie-Arbeitsbuch
+   IDEA: ein Labor zum Ausprobieren – Teilchen antippen, Elektronen fließen lassen, Reaktionen beschleunigen
+   PICTURE: Donator (rot) gibt, Akzeptor (blau) nimmt – überall dieselbe Farbsprache
+   COLOUR and TYPE: Petrol als Leitfarbe, Rot = Donator, Blau = Akzeptor, Ocker = Energie; Systemschrift, keine externen Ressourcen */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f7,#101718);--paper:light-dark(#ffffff,#172022);--ink:light-dark(#14211f,#e4eceb);--muted:light-dark(#4f625f,#9fb1ae);
+--line:light-dark(#cbd8d6,#2e3c3e);--teal:light-dark(#0e6e78,#6fc6cf);--tealbg:light-dark(#e3f2f3,#163033);
+--don:light-dark(#b3362c,#f08a7e);--donbg:light-dark(#f8e5e2,#3a2220);--akz:light-dark(#1f5f99,#86b9ea);--akzbg:light-dark(#e3eef8,#182a3b);
+--ochre:light-dark(#9a6414,#e7b45c);--ochrebg:light-dark(#fbf1dd,#352a15);--ok:light-dark(#2f7a3d,#7cc48a);--okbg:light-dark(#e3f1e3,#1f3424);
+--head:light-dark(#0b3d43,#08262a);--chip:light-dark(#eef3f2,#202b2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--akz)}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(22px,2.6vw,30px)}h3{font-size:18px}
+p{margin:0 0 .7em}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--head);color:#eaf4f3}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+header p{color:#bfd7d4;max-width:64ch;margin:0}
+.badge{display:flex;gap:10px;align-items:center;background:#ffffff14;border-radius:12px;padding:10px 14px;font-size:14px;color:#cfe3e0}
+.badge b{font-size:26px;color:#fff;line-height:1}
+.tb{background:none;border:1px solid #ffffff40;color:#eaf4f3;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:2px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav a{flex:none;padding:13px 14px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--teal)}
+section[data-view]{display:none}section[data-view].on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}header .wrap{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel+.panel{margin-top:14px}
+.lead{font-size:18px;max-width:70ch}
+.muted{color:var(--muted)}.small{font-size:14px}
+.don{color:var(--don);font-weight:700}.akz{color:var(--akz);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+button{font:inherit}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 13px;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn{border:0;background:var(--teal);color:#fff;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
+.btn.ghost{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.kcard{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--paper)}
+.kcard h3{margin-bottom:.3em}
+.k1{border-top:5px solid #4a5f9c}.k2{border-top:5px solid var(--teal)}.k3{border-top:5px solid var(--ochre)}
+.eq{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono",monospace;background:var(--chip);border-left:4px solid var(--teal);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:16px;overflow-x:auto;white-space:nowrap}
+.fb{border-radius:10px;padding:10px 12px;margin-top:10px}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}.fb.no{background:var(--donbg);border:1px solid var(--don)}.fb.info{background:var(--tealbg);border:1px solid var(--teal)}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--muted)}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+/* Prinzip-Animator */
+.stage{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px}
+.stage svg{display:block;width:100%;height:auto}
+.mover{transition:transform 1.1s cubic-bezier(.5,0,.3,1)}
+@media(prefers-reduced-motion:reduce){.mover{transition:none}.flow{animation:none!important}}
+/* Protonen-Labor */
+.parts{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.part{min-width:120px;border-radius:14px;border:2px solid var(--line);background:var(--chip);color:var(--ink);padding:14px 16px;font-size:26px;font-weight:700;cursor:pointer;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace}
+.part:hover{border-color:var(--teal)}
+.part.d{border-color:var(--don);background:var(--donbg);color:var(--don)}.part.a{border-color:var(--akz);background:var(--akzbg);color:var(--akz)}
+.part.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.op{font-size:26px;color:var(--muted)}
+.prod{opacity:0;transition:opacity .6s}.prod.on{opacity:1}
+.pairs{display:flex;gap:10px;flex-wrap:wrap}
+.pair{border-radius:10px;padding:8px 12px;background:var(--chip);border:1px solid var(--line)}
+.water{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.water span{border-radius:8px;padding:3px 9px;font-size:14px}
+/* Redox-Matrix */
+.mx{overflow-x:auto}
+.mx table{min-width:430px}
+.mx td,.mx th{text-align:center}
+.mx th.r{text-align:left}
+.cell{width:100%;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);cursor:pointer;font-size:14px}
+.cell.yes{background:var(--okbg);border-color:var(--ok)}.cell.no{background:var(--donbg);border-color:var(--don)}.cell.same{background:transparent;cursor:default;color:var(--muted)}
+.cell.sel{outline:3px solid var(--teal)}
+.ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.series{display:flex;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.series span{flex:1;text-align:center;color:#fff;font-weight:700;padding:7px 0;font-size:15px}
+.flow{stroke-dasharray:4 14;animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-18}}
+.volt{font-size:34px;font-weight:800;color:var(--teal)}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+/* OZ */
+.ozf{font-size:clamp(36px,6vw,56px);font-weight:700;text-align:center;margin:12px 0;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace}
+.ozf mark{background:var(--ochrebg);color:var(--ochre);border-radius:8px;padding:0 6px}
+.ozb{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ozb button{padding:10px 0;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-weight:700;cursor:pointer}
+.ozb button.r{background:var(--okbg);border-color:var(--ok)}.ozb button.w{background:var(--donbg);border-color:var(--don)}
+.score{font-weight:700;color:var(--teal)}
+/* Organik */
+input[type=range]{width:100%;accent-color:#0e6e78}
+.big{font-size:28px;font-weight:800}
+.sort li{margin-bottom:10px}
+.sort .eq{display:block;width:fit-content;max-width:100%;margin:0 0 6px}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end}
+.rung{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--chip);cursor:pointer;text-align:center;color:var(--ink)}
+.rung b{display:block;font-size:22px;color:var(--don)}
+.rung[aria-pressed=true]{background:var(--ochrebg);border-color:var(--ochre)}
+/* Tempo */
+canvas{display:block;width:100%;height:auto;background:var(--chip);border-radius:12px;border:1px solid var(--line)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px}
+@media(max-width:600px){.ctl{grid-template-columns:1fr}.ozb{grid-template-columns:repeat(4,1fr)}.ladder{grid-template-columns:1fr 1fr}}
+.ctl label{font-size:14px;font-weight:600;display:block}
+/* Check */
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:var(--paper)}
+.q ol{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.q button.o{width:100%;text-align:left;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:8px;padding:8px 10px;cursor:pointer}
+.q button.o.r{background:var(--okbg);border-color:var(--ok)}.q button.o.w{background:var(--donbg);border-color:var(--don)}
+footer{color:var(--muted);font-size:14px}
+.sr{position:absolute;left:-9999px}
+</style></head>
+<body>
+<header class="band"><div class="wrap">
+<div><h1>Geben &amp; Nehmen</h1><p>Interaktive Lernumgebung zur Chemie der Klasse 10 (Gymnasium Thüringen, Lehrplan 2024). Ein Prinzip verbindet fast alles: Ein Teilchen <b style="color:#ffb3a8">gibt</b>, ein anderes <b style="color:#a9cff5">nimmt</b>.</p></div>
+<div style="display:grid;gap:8px;justify-items:end"><div class="badge"><b>H⁺ · e⁻</b><span>Protonen und Elektronen<br>wechseln den Besitzer</span></div><button class="tb" id="theme" type="button">Hell/Dunkel</button></div>
+</div></header>
+<nav aria-label="Bereiche"><div class="wrap" id="nav">
+<a href="#start">Start</a><a href="#protonen">Protonen-Labor</a><a href="#elektronen">Elektronen-Labor</a><a href="#oz">OZ-Trainer</a><a href="#organik">Organik</a><a href="#tempo">Tempo &amp; Katalyse</a><a href="#check">Selbstcheck</a>
+</div></nav>
+<main>
+
+<!-- START -->
+<section data-view="start" class="band"><div class="wrap">
+<div class="grid2">
+<div>
+<h2>Ein Prinzip, viele Reaktionen</h2>
+<p class="lead">Bei einer <b>Donator-Akzeptor-Reaktion</b> gibt ein Teilchen (<span class="don">Donator</span>) etwas ab, ein anderes (<span class="akz">Akzeptor</span>) nimmt es gleichzeitig auf. Wandern <b>Protonen H⁺</b>, ist es eine Säure-Base-Reaktion. Wandern <b>Elektronen e⁻</b>, ist es eine Redoxreaktion.</p>
+<div class="stage">
+<div class="chips" id="anMode"></div>
+<div class="chips" id="anEx"></div>
+<svg id="anSvg" viewBox="0 0 640 250" role="img" aria-label="Animation: Übergang eines Teilchens vom Donator zum Akzeptor"></svg>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="anGo" type="button">Übertragen ▶</button><button class="btn ghost" id="anReset" type="button">Zurück</button><span id="anTxt" class="small muted" aria-live="polite"></span></div>
+</div>
+</div>
+<div>
+<div class="panel"><h3>Drei goldene Regeln</h3>
+<ol><li><b>Kein Geben ohne Nehmen:</b> Donator und Akzeptor reagieren immer gleichzeitig.</li>
+<li><b>Aus Gebern werden Nehmer:</b> HCl wird zu Cl⁻, Zn wird zu Zn²⁺. Beide bilden mit ihrem Ausgangsteilchen ein <b>korrespondierendes Paar</b>.</li>
+<li><b>Die Rolle hängt vom Partner ab:</b> Wasser ist gegenüber HCl Base, gegenüber NH₃ Säure.</li></ol></div>
+<div class="panel"><h3>So arbeitest du hier</h3>
+<p class="small">Jeder Bereich ist ein kleines Labor: erst vorhersagen, dann prüfen. Fehler sind erwünscht, sie zeigen dir, wo du nachschärfen musst. Dein Fortschritt wird nirgends gespeichert.</p>
+<p class="small">Zum Ausdrucken: <a href="Chemie_Kl10_Geben_und_Nehmen_Handout.pdf">Handout (PDF, 6 Seiten)</a> · <a href="Chemie_Kl10_Geben_und_Nehmen_Loesungen.pdf">Lösungsblatt (PDF)</a></p></div>
+</div>
+</div>
+<h2 style="margin-top:26px">Dein Kompass: die drei Basiskonzepte</h2>
+<div class="grid3">
+<div class="kcard k1"><h3>Stoff – Teilchen – Struktur</h3><p class="small">Eigenschaften folgen aus dem Teilchenbau: Partialladungen, Dipole, Wasserstoffbrücken, van-der-Waals-Kräfte.<br><i>Wie ist das Teilchen gebaut – und was folgt daraus?</i></p></div>
+<div class="kcard k2"><h3>Chemische Reaktion</h3><p class="small">Teilchen ändern sich, Bindungen werden umgebaut. Viele Reaktionen sind Donator-Akzeptor-Reaktionen, manche sind umkehrbar.<br><i>Wer gibt, wer nimmt – und was entsteht?</i></p></div>
+<div class="kcard k3"><h3>Energie</h3><p class="small">Reaktionen sind exotherm oder endotherm. Aktivierungsenergie und Katalysatoren bestimmen das Tempo.<br><i>Woher kommt die Energie, wohin geht sie?</i></p></div>
+</div>
+</div></section>
+
+<!-- PROTONEN -->
+<section data-view="protonen" class="band"><div class="wrap">
+<h2>Protonen-Labor: Säure-Base-Reaktionen nach Brønsted</h2>
+<div class="grid2">
+<div class="panel">
+<p class="small muted">Wähle eine Reaktion. Tippe dann das Teilchen an, das ein Proton <b>abgibt</b> (Protonendonator).</p>
+<div class="chips" id="pxList"></div>
+<div class="parts" id="pxParts"></div>
+<div id="pxProd" class="prod"></div>
+<div id="pxFb" aria-live="polite"></div>
+</div>
+<div>
+<div class="panel"><h3>Arrhenius oder Brønsted?</h3>
+<table class="small"><tr><th></th><th>Arrhenius (Stoffebene)</th><th>Brønsted (Teilchenebene)</th></tr>
+<tr><td><b>Säure</b></td><td>Stoff, der in Wasser H⁺ abspaltet</td><td>Teilchen, das H⁺ abgibt: <span class="don">Protonendonator</span></td></tr>
+<tr><td><b>Base</b></td><td>Stoff, der in Wasser OH⁻ bildet</td><td>Teilchen, das H⁺ aufnimmt: <span class="akz">Protonenakzeptor</span></td></tr>
+<tr><td><b>gilt für</b></td><td>wässrige Lösungen</td><td>jeden Protonenübergang, auch ohne Wasser</td></tr></table></div>
+<div class="panel"><h3>Wasser-Detektiv</h3><p class="small">Welche Rolle hatte Wasser in deinen Reaktionen?</p><div class="water" id="pxWater"><span class="muted">Noch keine Reaktion mit Wasser gelöst.</span></div><p class="small" id="pxAmph" style="margin-top:8px"></p></div>
+</div>
+</div>
+</div></section>
+
+<!-- ELEKTRONEN -->
+<section data-view="elektronen" class="band"><div class="wrap">
+<h2>Elektronen-Labor: Metalle in Salzlösungen</h2>
+<div class="grid2">
+<div class="panel">
+<p class="small muted">Welches Metall reagiert mit welcher Salzlösung? Wähle ein Feld, gib deine Vorhersage ab und prüfe sie.</p>
+<div class="series" aria-hidden="true" id="series"></div>
+<div style="display:flex;justify-content:space-between" class="small"><span class="don">unedel: gibt leicht e⁻ ab</span><span class="akz">edel: Ionen nehmen leicht e⁻ auf</span></div>
+<div class="mx" style="margin-top:10px"><table id="mx"></table></div>
+<div id="mxAsk"></div>
+<div id="mxFb" aria-live="polite"></div>
+<p class="small muted" style="margin-top:10px">Geprüft: <span id="mxCount" class="score">0</span> von 20 · richtig vorhergesagt: <span id="mxOk" class="score">0</span></p>
+</div>
+<div>
+<div class="panel"><h3>Galvanische Zelle bauen</h3>
+<p class="small">Wähle zwei Halbzellen. Das unedlere Metall gibt Elektronen ab und wird zum Minuspol.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label>links <select id="gL"></select></label><label>rechts <select id="gR"></select></label></div>
+<svg id="gSvg" viewBox="0 0 420 250" role="img" aria-label="Galvanische Zelle" style="width:100%;height:auto;margin-top:8px"></svg>
+<div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap"><span class="volt" id="gV"></span><span class="small muted">Spannung unter Standardbedingungen (Theoriewert)</span></div>
+<div id="gTxt" class="small"></div>
+</div>
+</div>
+</div>
+</div></section>
+
+<!-- OZ -->
+<section data-view="oz" class="band"><div class="wrap">
+<h2>Oxidationszahl-Trainer</h2>
+<div class="grid2">
+<div class="panel">
+<p class="small muted">Bestimme die Oxidationszahl des markierten Atoms.</p>
+<div class="ozf" id="ozF"></div>
+<div class="ozb" id="ozB"></div>
+<div id="ozFb" aria-live="polite"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px"><span class="small">Punkte: <span class="score" id="ozS">0 / 0</span></span><button class="btn" id="ozN" type="button">Nächste Formel</button></div>
+</div>
+<div class="panel"><h3>Die Regeln</h3>
+<ol><li>Atome im Element: <b>0</b> (Zn, O₂, N₂, H₂)</li>
+<li>Einatomige Ionen: ihre Ladung (Zn²⁺ → +II, Cl⁻ → −I)</li>
+<li>In Verbindungen: H meist <b>+I</b>, O meist <b>−II</b>, F immer −I</li>
+<li>Summe aller Oxidationszahlen = 0 im Molekül bzw. = Ladung des Ions</li></ol>
+<p class="small"><b>Oxidation:</b> Oxidationszahl steigt (Elektronenabgabe).<br><b>Reduktion:</b> Oxidationszahl sinkt (Elektronenaufnahme).</p>
+<p class="small muted">Ausnahmen kommen selten vor, z. B. O in H₂O₂ (−I) oder H in Metallhydriden (−I). Sie sind im Trainer markiert.</p></div>
+</div>
+</div></section>
+
+<!-- ORGANIK -->
+<section data-view="organik" class="band"><div class="wrap">
+<h2>Organik: von den Alkanen zur Ethansäure</h2>
+<div class="grid2">
+<div class="panel">
+<h3>Die homologe Reihe der n-Alkane</h3>
+<label for="nR" class="small">Kettenlänge n = <b id="nV">3</b></label>
+<input type="range" id="nR" min="1" max="10" value="3">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0">
+<div><span class="small muted">Name</span><div class="big" id="nName"></div></div>
+<div><span class="small muted">Summenformel</span><div class="big" id="nF"></div></div>
+<div><span class="small muted">Siedetemperatur</span><div class="big" id="nT"></div></div>
+</div>
+<div class="eq" id="nH"></div>
+<p class="small" id="nTxt"></p>
+<svg id="nSvg" viewBox="0 0 560 236" role="img" aria-label="Siedetemperaturen der n-Alkane" style="width:100%;height:auto"></svg>
+</div>
+<div>
+<div class="panel"><h3>Die Oxidationsleiter des Kohlenstoffs</h3>
+<p class="small">Verfolge das C-Atom, das den Sauerstoff trägt. Tippe auf eine Stufe.</p>
+<div class="ladder" id="lad"></div>
+<div id="ladTxt" class="fb info small"></div></div>
+</div>
+</div>
+<div class="panel" style="margin-top:18px"><h3>Reaktionstypen sortieren</h3>
+<p class="small muted">Ordne jede Reaktion zu: Substitution (Austausch), Addition (Anlagerung), Eliminierung (Abspaltung) oder Verbrennung.</p>
+<ol class="sort" id="sort"></ol>
+<p class="small">Richtig: <span class="score" id="sortS">0</span> von 8</p>
+</div>
+</div></section>
+
+<!-- TEMPO -->
+<section data-view="tempo" class="band"><div class="wrap">
+<h2>Tempo &amp; Katalyse: Marmor in Säure</h2>
+<div class="grid2">
+<div class="panel">
+<p class="small muted">Modell: Säure-Teilchen (rot) bewegen sich, Marmor-Teilchen (grau) liegen fest. Reagieren können nur Marmor-Teilchen an der Oberfläche, und nur bei einem ausreichend energiereichen Zusammenstoß. Die Säure liegt im Überschuss vor.</p>
+<canvas id="cv" width="560" height="300" aria-label="Teilchenmodell"></canvas>
+<div class="ctl" style="margin-top:12px">
+<div><label for="tT">Temperatur: <span id="tTv"></span></label><input type="range" id="tT" min="10" max="60" step="10" value="20"></div>
+<div><label for="tC">Konzentration der Säure: <span id="tCv"></span></label><input type="range" id="tC" min="1" max="3" value="2"></div>
+<div><label>Zerteilungsgrad des Marmors</label><div class="chips" id="tZ" style="margin:4px 0 0"></div></div>
+<div><label>Katalysator</label><div class="chips" id="tK" style="margin:4px 0 0"></div></div>
+</div>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="tGo" type="button">Start ▶</button><button class="btn ghost" id="tStop" type="button">Stopp</button></div>
+</div>
+<div>
+<div class="panel"><h3>Konzentrations-Zeit-Diagramm</h3>
+<svg id="ct" viewBox="0 0 420 250" style="width:100%;height:auto" role="img" aria-label="Konzentrations-Zeit-Diagramm"></svg>
+<p class="small"><span class="don">rot</span>: Marmor (Ausgangsstoff) · <span class="akz">blau</span>: Kohlenstoffdioxid (Produkt) · gestrichelt: vorheriger Durchgang</p>
+<div id="tTxt" class="fb info small">Starte einen Durchgang, ändere dann <b>eine</b> Bedingung und vergleiche.</div></div>
+</div>
+</div>
+<div class="panel" style="margin-top:18px">
+<h3>Vertiefung: Ammoniak nach Haber und Bosch – alle Konzepte in einem Ofen</h3>
+<div class="grid2">
+<svg viewBox="0 0 560 260" role="img" aria-label="Kreislaufprinzip der Ammoniaksynthese" style="width:100%;height:auto" id="hb"></svg>
+<div>
+<div class="eq">N₂ + 3 H₂ ⇌ 2 NH₃ &nbsp;<span class="small muted">ΔH = −92 kJ/mol</span></div>
+<p class="small">Tippe auf ein Teilchen und finde seine Rolle:</p>
+<div class="chips" id="hbR"></div>
+<div id="hbTxt" class="fb info small">Bedingungen: etwa 200 bar, 400–500 °C, Eisenkatalysator. Pro Durchgang reagieren nur etwa 15 % der Gase, deshalb läuft der Rest im Kreislauf zurück.</div>
+</div>
+</div>
+</div>
+</div></section>
+
+<!-- CHECK -->
+<section data-view="check" class="band"><div class="wrap">
+<h2>Selbstcheck: Hast du das Prinzip verstanden?</h2>
+<p class="muted">Zwölf Fragen quer durch alle Kapitel. Zu jeder Antwort bekommst du eine Erklärung.</p>
+<div id="quiz"></div>
+<div class="panel"><span class="big" id="qS">0 / 12</span> <span class="muted">richtig beim ersten Versuch</span> <button class="btn ghost" id="qR" type="button" style="margin-left:10px">Neu starten</button></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Geben &amp; Nehmen · Lernumgebung Chemie Klasse 10 (Donator-Akzeptor-Prinzip, Kohlenstoffverbindungen, Verlauf chemischer Reaktionen) · ohne Tracking, ohne Cookies, ohne externe Ressourcen · Zahlenwerte gerundet, Teilchensimulation stark vereinfacht · <a href="../">zur Geografie-Lernumgebung „Kippt das System?“</a></div></footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const SVGNS="http://www.w3.org/2000/svg";
+function el(t,a={},kids=[]){const e=document.createElement(t);for(const k in a){if(k==="html")e.innerHTML=a[k];else if(k==="on")for(const ev in a.on)e.addEventListener(ev,a.on[ev]);else e.setAttribute(k,a[k]);}(Array.isArray(kids)?kids:[kids]).forEach(c=>c!=null&&e.append(c));return e;}
+const probe=document.createElement("i");probe.style.display="none";document.documentElement.append(probe);
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color;};
+const ROM={"-4":"−IV","-3":"−III","-2":"−II","-1":"−I","0":"0","1":"+I","2":"+II","3":"+III","4":"+IV","5":"+V","6":"+VI","7":"+VII"};
+const SUB=n=>String(n).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
+function chipRow(host,items,cur,onPick){host.innerHTML="";items.forEach(([v,l])=>{host.append(el("button",{class:"chip",type:"button","aria-pressed":String(v===cur),on:{click:e=>{[...host.children].forEach(b=>b.setAttribute("aria-pressed","false"));e.currentTarget.setAttribute("aria-pressed","true");onPick(v);}}},l));});}
+
+/* ---------- Navigation & Thema ---------- */
+const views=[...document.querySelectorAll("section[data-view]")];
+function show(){const id=(location.hash||"#start").slice(1);const v=views.find(s=>s.dataset.view===id)||views[0];views.forEach(s=>s.classList.toggle("on",s===v));document.querySelectorAll("#nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v.dataset.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});if(v.dataset.view==="tempo"){drawSim();drawCT();}}
+window.addEventListener("hashchange",()=>{show();window.scrollTo({top:0});});
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;const dark=matchMedia("(prefers-color-scheme: dark)").matches;const cur=r.dataset.theme||(dark?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark";drawSim();drawCT();drawAlk();drawCell();anDraw();drawHB();});
+
+/* ---------- Start: Prinzip-Animator ---------- */
+const AN={p:[{d:"HCl",a:"H₂O",dp:"Cl⁻",ap:"H₃O⁺",x:"H⁺",t:"HCl gibt ein Proton ab und wird zu Cl⁻. Wasser nimmt es auf und wird zu H₃O⁺. Paare: HCl/Cl⁻ und H₃O⁺/H₂O."},
+{d:"H₂O",a:"NH₃",dp:"OH⁻",ap:"NH₄⁺",x:"H⁺",t:"Diesmal gibt Wasser das Proton ab (Säure!) und Ammoniak nimmt es mit seinem freien Elektronenpaar auf. Paare: H₂O/OH⁻ und NH₄⁺/NH₃."}],
+e:[{d:"Zn",a:"Cu²⁺",dp:"Zn²⁺",ap:"Cu",x:"2 e⁻",t:"Zink gibt zwei Elektronen ab (Oxidation, 0 → +II), Kupfer-Ionen nehmen sie auf (Reduktion, +II → 0). Redoxpaare: Zn/Zn²⁺ und Cu/Cu²⁺."},
+{d:"Na",a:"Cl",dp:"Na⁺",ap:"Cl⁻",x:"e⁻",t:"Ein Natrium-Atom gibt ein Elektron an ein Chlor-Atom ab. So entstehen die Ionen des Natriumchlorids – Ionenbindung als Ergebnis einer Redoxreaktion."}]};
+let anM="p",anI=0,anDone=false;
+function anDraw(){const s=$("#anSvg"),ex=AN[anM][anI],pc=anM==="p"?css("--don"):css("--akz");
+s.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="${css("--muted")}"/></marker></defs>
+<text x="320" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="${css("--teal")}">${anM==="p"?"Protonenübergang → Säure-Base-Reaktion":"Elektronenübergang → Redoxreaktion"}</text>
+<rect x="20" y="60" width="190" height="120" rx="16" fill="${css("--donbg")}" stroke="${css("--don")}" stroke-width="2"/>
+<text x="115" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="${css("--don")}">${anM==="p"?"Protonendonator":"Elektronendonator"}</text>
+<text x="115" y="138" text-anchor="middle" font-size="34" font-weight="800" fill="${css("--ink")}">${anDone?ex.dp:ex.d}</text>
+<text x="115" y="166" text-anchor="middle" font-size="13" fill="${css("--muted")}">${anM==="p"?"Säure":"Reduktionsmittel · wird oxidiert"}</text>
+<rect x="430" y="60" width="190" height="120" rx="16" fill="${css("--akzbg")}" stroke="${css("--akz")}" stroke-width="2"/>
+<text x="525" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="${css("--akz")}">${anM==="p"?"Protonenakzeptor":"Elektronenakzeptor"}</text>
+<text x="525" y="138" text-anchor="middle" font-size="34" font-weight="800" fill="${css("--ink")}">${anDone?ex.ap:ex.a}</text>
+<text x="525" y="166" text-anchor="middle" font-size="13" fill="${css("--muted")}">${anM==="p"?"Base":"Oxidationsmittel · wird reduziert"}</text>
+<line x1="240" y1="120" x2="400" y2="120" stroke="${css("--muted")}" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<g class="mover" id="anP" style="transform:translateX(${anDone?220:0}px)"><circle cx="210" cy="120" r="26" fill="${pc}"/><text x="210" y="127" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">${ex.x}</text></g>
+<text x="320" y="225" text-anchor="middle" font-size="14" fill="${css("--muted")}">${anDone?"Aus dem Donator wurde ein möglicher Akzeptor – und umgekehrt.":"Tippe auf „Übertragen“."}</text>`;
+$("#anTxt").textContent=anDone?ex.t:"";}
+function anEx(){chipRow($("#anEx"),AN[anM].map((e,i)=>[i,`${e.d} + ${e.a}`]),anI,v=>{anI=v;anDone=false;anDraw();});}
+chipRow($("#anMode"),[["p","Protonen H⁺"],["e","Elektronen e⁻"]],"p",v=>{anM=v;anI=0;anDone=false;anEx();anDraw();});
+anEx();anDraw();
+$("#anGo").addEventListener("click",()=>{if(anDone)return;const g=$("#anP");g.style.transform="translateX(220px)";setTimeout(()=>{anDone=true;anDraw();},matchMedia("(prefers-reduced-motion: reduce)").matches?0:1150);});
+$("#anReset").addEventListener("click",()=>{anDone=false;anDraw();});
+
+/* ---------- Protonen-Labor ---------- */
+const PX=[
+{a:"HCl",b:"H₂O",d:0,pa:"Cl⁻",pb:"H₃O⁺",ar:"→",n:"Chlorwasserstoff gibt sein Proton vollständig an Wasser ab: Salzsäure entsteht (pH < 7). Wasser wirkt hier als <b>Base</b>."},
+{a:"NH₃",b:"H₂O",d:1,pa:"NH₄⁺",pb:"OH⁻",ar:"⇌",n:"Wasser gibt ein Proton an das freie Elektronenpaar des Ammoniaks ab. Es entstehen OH⁻-Ionen, die Lösung ist alkalisch. Nur ein kleiner Teil reagiert (⇌). Wasser wirkt hier als <b>Säure</b>."},
+{a:"HCl",b:"NH₃",d:0,pa:"Cl⁻",pb:"NH₄⁺",ar:"→",n:"Eine Säure-Base-Reaktion ganz ohne Wasser: Es entsteht weißer Rauch aus Ammoniumchlorid (NH₄Cl). Nach Arrhenius ist das keine Säure-Base-Reaktion, nach Brønsted schon. Beim Erhitzen zerfällt NH₄Cl wieder – die Reaktion ist umkehrbar."},
+{a:"H₃O⁺",b:"OH⁻",d:0,pa:"H₂O",pb:"H₂O",ar:"→",n:"Neutralisation: Das Oxonium-Ion (Brønsted-Säure) gibt sein Proton an das Hydroxid-Ion (Brønsted-Base) ab. Es entsteht Wasser."},
+{a:"CH₃COOH",b:"H₂O",d:0,pa:"CH₃COO⁻",pb:"H₃O⁺",ar:"⇌",n:"Die Carboxygruppe der Ethansäure gibt ein Proton ab. Essig ist deshalb sauer (pH ≈ 3). Wasser wirkt hier als <b>Base</b>."},
+{a:"NH₄⁺",b:"OH⁻",d:0,pa:"NH₃",pb:"H₂O",ar:"→",n:"Das ist der <b>Nachweis von Ammonium-Ionen</b>: Probe mit Natronlauge erwärmen, Ammoniak entweicht, feuchtes Indikatorpapier über der Öffnung färbt sich blau."}];
+let pxI=0,pxDone=false,waterLog={};
+function pxList(){chipRow($("#pxList"),PX.map((r,i)=>[i,`${r.a} + ${r.b}`]),pxI,v=>{pxI=v;pxRender();});}
+function pxRender(){const r=PX[pxI],h=$("#pxParts");pxDone=false;h.innerHTML="";$("#pxFb").innerHTML="";const pr=$("#pxProd");pr.classList.remove("on");pr.innerHTML="";
+[r.a,r.b].forEach((f,i)=>{if(i)h.append(el("span",{class:"op"},"+"));h.append(el("button",{class:"part",type:"button","aria-label":f+" antippen",on:{click:e=>pxPick(i,e.currentTarget)}},f));});}
+function pxPick(i,btn){const r=PX[pxI];if(pxDone)return;
+if(i!==r.d){btn.classList.remove("shake");void btn.offsetWidth;btn.classList.add("shake");
+$("#pxFb").innerHTML=`<div class="fb no">Noch nicht. ${PX[pxI][["a","b"][i]]} <b>nimmt</b> hier ein Proton auf. Tipp: Welches Teilchen besitzt ein H-Atom, das es abgeben kann – und welches hat ein freies Elektronenpaar oder ist negativ geladen?</div>`;return;}
+pxDone=true;const parts=$("#pxParts").querySelectorAll(".part");parts[i].classList.add("d");parts[1-i].classList.add("a");
+const don=[r.a,r.b][r.d],akz=[r.a,r.b][1-r.d],dp=[r.pa,r.pb][r.d],ap=[r.pa,r.pb][1-r.d];
+const pr=$("#pxProd");pr.innerHTML=`<div class="eq"></div>
+<div class="pairs"><div class="pair"><span class="small muted">Säure-Base-Paar 1</span><br><span class="don">${don}</span> / ${dp}</div><div class="pair"><span class="small muted">Säure-Base-Paar 2</span><br>${ap} / <span class="akz">${akz}</span></div></div>`;
+pr.querySelector(".eq").innerHTML=[r.a,r.b].map((f,k)=>`<span class="${k===r.d?"don":"akz"}">${f}</span>`).join(" + ")+` ${r.ar} ${r.pa} + ${r.pb}`;
+requestAnimationFrame(()=>pr.classList.add("on"));
+$("#pxFb").innerHTML=`<div class="fb ok"><b>Richtig: ${don} ist der Protonendonator, ${akz} der Protonenakzeptor.</b><br>${r.n}</div>`;
+const wi=[r.a,r.b].indexOf("H₂O");if(wi>=0){waterLog[`${r.a} + ${r.b}`]=wi===r.d?"Säure":"Base";}
+const w=$("#pxWater");const ent=Object.entries(waterLog);if(ent.length){w.innerHTML="";ent.forEach(([k,v])=>w.append(el("span",{style:`background:var(${v==="Säure"?"--donbg":"--akzbg"});color:var(${v==="Säure"?"--don":"--akz"})`},`${k}: ${v}`)));}
+const roles=new Set(Object.values(waterLog));$("#pxAmph").innerHTML=roles.size===2?"<b>Entdeckt:</b> Wasser kann Protonen abgeben <i>und</i> aufnehmen – es ist ein <b>Ampholyt</b>.":ent.length?"Finde eine Reaktion, in der Wasser die andere Rolle spielt.":"";}
+pxList();pxRender();
+
+/* ---------- Elektronen-Labor ---------- */
+const MET=[{s:"Mg",z:2,E:-2.37,col:"#b9bec4",salt:"MgSO₄"},{s:"Zn",z:2,E:-0.76,col:"#9aa3ab",salt:"ZnSO₄"},{s:"Fe",z:2,E:-0.44,col:"#6f6a66",salt:"FeSO₄"},{s:"Cu",z:2,E:0.34,col:"#c87533",salt:"CuSO₄"},{s:"Ag",z:1,E:0.80,col:"#d9dde1",salt:"AgNO₃"}];
+const ION=m=>m.s+(m.z===1?"⁺":"²⁺");
+const SER=[["K","#b3362c"],["Ca","#ac3a37"],["Na","#a43f43"],["Mg","#9c434e"],["Al","#93485a"],["Zn","#8a4d66"],["Fe","#7f5273"],["Pb","#735781"],["(H₂)","#655c8d"],["Cu","#53619a"],["Ag","#3e63a0"],["Au","#1f5f99"]];
+$("#series").innerHTML=SER.map(([s,c])=>`<span style="background:${c}">${s}</span>`).join("");
+let mxDone={},mxSel=null,mxOk=0;
+function gcd(a,b){return b?gcd(b,a%b):a}
+function redoxEq(m,n){const l=m.z*n.z/gcd(m.z,n.z),cm=l/m.z,cn=l/n.z,c=x=>x>1?x+" ":"";const e=x=>x>1?x+" e⁻":"e⁻";
+return `<div class="eq">Oxidation: <span class="don">${c(cm)}${m.s}</span> → ${c(cm)}${ION(m)} + ${e(l)}</div><div class="eq">Reduktion: <span class="akz">${c(cn)}${ION(n)}</span> + ${e(l)} → ${c(cn)}${n.s}</div><div class="eq">Redox: ${c(cm)}${m.s} + ${c(cn)}${ION(n)} → ${c(cm)}${ION(m)} + ${c(cn)}${n.s}</div>`;}
+function mxBuild(){const t=$("#mx");t.innerHTML="";const hr=el("tr",{},el("th",{class:"r"},"Metall ↓ / Lösung →"));MET.forEach(n=>hr.append(el("th",{},`${n.salt}`)));t.append(hr);
+MET.forEach((m,i)=>{const tr=el("tr",{},el("th",{class:"r"},m.s));MET.forEach((n,j)=>{const k=i+"-"+j;let b;
+if(i===j)b=el("button",{class:"cell same",type:"button",disabled:""},"–");else{const st=mxDone[k];b=el("button",{class:"cell"+(st?(st.r?" yes":" no"):"")+(mxSel===k?" sel":""),type:"button","aria-label":`${m.s} in ${n.salt}`,on:{click:()=>{mxSel=k;mxBuild();mxAskFor(i,j);}}},st?(st.r?"Reaktion":"keine"):"?");}
+tr.append(el("td",{},b));});t.append(tr);});
+$("#mxCount").textContent=Object.keys(mxDone).length;$("#mxOk").textContent=mxOk;}
+function mxAskFor(i,j){const m=MET[i],n=MET[j],k=i+"-"+j;$("#mxFb").innerHTML="";const host=$("#mxAsk");
+if(mxDone[k]){host.innerHTML="";mxReveal(i,j);return;}
+host.innerHTML=`<div class="ask"><b>${m.s}</b> in <b>${n.salt}</b>-Lösung: Reagiert das?</div>`;const a=host.querySelector(".ask");
+[["Ja",true],["Nein",false]].forEach(([l,v])=>a.append(el("button",{class:"btn ghost",type:"button",on:{click:()=>{const r=m.E<n.E;mxDone[k]={r};if(v===r)mxOk++;host.innerHTML="";mxBuild();mxReveal(i,j,v);}}},l)));}
+function mxReveal(i,j,guess){const m=MET[i],n=MET[j],r=m.E<n.E;let h="";
+if(guess!==undefined)h+=`<div class="fb ${guess===r?"ok":"no"}"><b>${guess===r?"Richtig vorhergesagt.":"Nicht ganz."}</b> `;else h+=`<div class="fb info">`;
+if(r)h+=`${m.s} steht in der Redoxreihe links von ${n.s}, ist also unedler. ${m.s}-Atome geben Elektronen an ${ION(n)}-Ionen ab: ${n.s} scheidet sich auf dem ${m.s} ab.<br>Reduktionsmittel (Elektronendonator): <span class="don">${m.s}</span> · Oxidationsmittel (Elektronenakzeptor): <span class="akz">${ION(n)}</span> · Redoxpaare: ${m.s}/${ION(m)} und ${n.s}/${ION(n)}</div>${redoxEq(m,n)}`;
+else h+=`${m.s} ist edler als ${n.s}. ${ION(n)}-Ionen können ${m.s}-Atomen keine Elektronen entreißen – es passiert nichts. (Umgekehrt würde ${n.s} mit ${ION(m)}-Ionen reagieren.)</div>`;
+$("#mxFb").innerHTML=h;}
+mxBuild();
+
+/* Galvanische Zelle */
+["gL","gR"].forEach((id,k)=>{const s=$("#"+id);MET.forEach((m,i)=>s.append(el("option",{value:i},`${m.s} | ${m.salt}`)));s.value=k?3:1;s.addEventListener("change",drawCell);});
+function drawCell(){const L=MET[+$("#gL").value],R=MET[+$("#gR").value],s=$("#gSvg");const same=L===R;const minusLeft=L.E<R.E;
+const ink=css("--ink"),mu=css("--muted");const sol=m=>m.s==="Cu"?"#9cc3ea":m.s==="Fe"?"#cfe3cf":"#e6eaee";
+const dir=minusLeft?1:-1;
+s.innerHTML=`<path d="M30 80 V215 H170 V80" fill="none" stroke="${mu}" stroke-width="2"/><path d="M250 80 V215 H390 V80" fill="none" stroke="${mu}" stroke-width="2"/>
+<rect x="32" y="110" width="136" height="103" fill="${sol(L)}" opacity=".85"/><rect x="252" y="110" width="136" height="103" fill="${sol(R)}" opacity=".85"/>
+<path d="M140 110 V90 Q140 70 160 70 H260 Q280 70 280 90 V110" fill="none" stroke="#a0a6ab" stroke-width="12"/>
+<text x="210" y="62" text-anchor="middle" font-size="12" fill="${mu}">Salzbrücke: Ionen wandern</text>
+<rect x="56" y="45" width="18" height="140" fill="${L.col}" stroke="${mu}"/><rect x="346" y="45" width="18" height="140" fill="${R.col}" stroke="${mu}"/>
+<path id="wire" d="M65 45 V18 H355 V45" fill="none" stroke="${ink}" stroke-width="2"/>
+${same?"":`<path d="${minusLeft?"M65 45 V18 H355 V45":"M355 45 V18 H65 V45"}" fill="none" stroke="${css("--akz")}" stroke-width="5" class="flow"/>`}
+<circle cx="210" cy="18" r="13" fill="${same?"#888":"#f2c94c"}" stroke="${ink}"/>${same?"":`<circle cx="210" cy="18" r="22" fill="#f2c94c" opacity=".35"/>`}
+<text x="210" y="22" text-anchor="middle" font-size="9" font-weight="700" fill="#222">LED</text>
+<text x="100" y="140" text-anchor="middle" font-size="15" font-weight="700" fill="${ink}">${L.s}</text><text x="100" y="160" text-anchor="middle" font-size="12" fill="${ink}">${L.salt}</text>
+<text x="320" y="140" text-anchor="middle" font-size="15" font-weight="700" fill="${ink}">${R.s}</text><text x="320" y="160" text-anchor="middle" font-size="12" fill="${ink}">${R.salt}</text>
+${same?"":`<text x="100" y="236" text-anchor="middle" font-size="13" font-weight="700" fill="${minusLeft?css("--don"):css("--akz")}">${minusLeft?"Minuspol (−)":"Pluspol (+)"}</text>
+<text x="320" y="236" text-anchor="middle" font-size="13" font-weight="700" fill="${minusLeft?css("--akz"):css("--don")}">${minusLeft?"Pluspol (+)":"Minuspol (−)"}</text>
+<text x="100" y="196" text-anchor="middle" font-size="11.5" fill="${ink}">${minusLeft?`${L.s} → ${ION(L)} + ${L.z===1?"e⁻":"2 e⁻"}`:`${ION(L)} + ${L.z===1?"e⁻":"2 e⁻"} → ${L.s}`}</text>
+<text x="320" y="196" text-anchor="middle" font-size="11.5" fill="${ink}">${minusLeft?`${ION(R)} + ${R.z===1?"e⁻":"2 e⁻"} → ${R.s}`:`${R.s} → ${ION(R)} + ${R.z===1?"e⁻":"2 e⁻"}`}</text>
+<text x="210" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="${css("--akz")}">e⁻ ${dir>0?"→":"←"}</text>`}`;
+const U=Math.abs(L.E-R.E);$("#gV").textContent=same?"0 V":`≈ ${U.toFixed(2).replace(".",",")} V`;
+const mi=minusLeft?L:R,pl=minusLeft?R:L;
+$("#gTxt").innerHTML=same?"Zwei gleiche Halbzellen liefern keine Spannung: Kein Metall gibt bereitwilliger Elektronen ab als das andere.":`<p><b>${mi.s}</b> ist unedler: Seine Atome geben Elektronen ab (Oxidation) – Minuspol. Die Elektronen fließen über den Draht und die LED zum <b>${pl.s}</b>, wo ${ION(pl)}-Ionen sie aufnehmen (Reduktion) – Pluspol. Chemische Energie wird in elektrische Energie umgewandelt. ${L.s+R.s==="ZnCu"||L.s+R.s==="CuZn"?"Das ist das klassische <b>Daniell-Element</b>.":"Je weiter die Metalle in der Redoxreihe auseinanderliegen, desto größer die Spannung."}</p>`;}
+drawCell();
+
+/* ---------- OZ-Trainer ---------- */
+const OZ=[["[N]H₃",-3,"x + 3·(+I) = 0 → x = −III"],["[N]H₄⁺",-3,"x + 4·(+I) = +1 → x = −III"],["[N]₂",0,"Element → 0"],["[N]O₂",4,"x + 2·(−II) = 0 → x = +IV"],["H[N]O₃",5,"(+I) + x + 3·(−II) = 0 → x = +V"],["H₂[S]",-2,"2·(+I) + x = 0 → x = −II"],["[S]O₂",4,"x + 2·(−II) = 0 → x = +IV"],["[S]O₄²⁻",6,"x + 4·(−II) = −2 → x = +VI"],["H₂[S]O₄",6,"2·(+I) + x + 4·(−II) = 0 → x = +VI"],["[C]O₂",4,"x + 2·(−II) = 0 → x = +IV"],["[C]O",2,"x + (−II) = 0 → x = +II"],["[C]H₄",-4,"x + 4·(+I) = 0 → x = −IV"],["[C]H₃OH",-2,"x + 4·(+I) + (−II) = 0 → x = −II"],["[Cu]O",2,"x + (−II) = 0 → x = +II"],["[Cu]₂O",1,"2x + (−II) = 0 → x = +I"],["[Fe]₂O₃",3,"2x + 3·(−II) = 0 → x = +III"],["[Mn]O₄⁻",7,"x + 4·(−II) = −1 → x = +VII"],["[Cl]⁻",-1,"einatomiges Ion → Ladung −I"],["[Zn]²⁺",2,"einatomiges Ion → Ladung +II"],["[Al]³⁺",3,"einatomiges Ion → Ladung +III"],["H₂[O]₂",-1,"Ausnahme Peroxid: 2·(+I) + 2x = 0 → x = −I"],["Na[H]",-1,"Ausnahme Metallhydrid: Na ist +I → H ist −I"],["[Na]Cl",1,"Na⁺ → +I"],["CH₃[C]OOH",3,"Ordne die Bindungselektronen dem elektronegativeren Atom zu: Das Carboxy-C gibt drei Bindungen an O ab (Doppelbindung + Einfachbindung), die C–C-Bindung zählt nicht → +III"]];
+const ozOrder=[...OZ.keys()].sort(()=>Math.random()-.5);let ozP=0,ozRight=0,ozTried=0,ozAns=false;
+function ozShow(){const it=OZ[ozOrder[ozP%OZ.length]];const f=it[0];
+$("#ozF").innerHTML=f.replace(/\[(.+?)\]/,"<mark>$1</mark>");$("#ozFb").innerHTML="";ozAns=false;
+const b=$("#ozB");b.innerHTML="";for(let v=-4;v<=7;v++)b.append(el("button",{type:"button",on:{click:e=>ozCheck(v,e.currentTarget)}},ROM[v]));}
+function ozCheck(v,btn){if(ozAns)return;const it=OZ[ozOrder[ozP%OZ.length]];ozAns=true;ozTried++;const ok=v===it[1];if(ok)ozRight++;
+btn.classList.add(ok?"r":"w");[...$("#ozB").children].forEach(b=>{if(b.textContent===ROM[it[1]])b.classList.add("r");});
+$("#ozFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"Richtig":"Die Lösung ist "+ROM[it[1]]}.</b> ${it[2]}</div>`;$("#ozS").textContent=`${ozRight} / ${ozTried}`;}
+$("#ozN").addEventListener("click",()=>{ozP++;ozShow();});ozShow();
+
+/* ---------- Organik ---------- */
+const ALK=[["Methan",-162,"Erdgas, Biogas"],["Ethan",-89,"Bestandteil von Erdgas"],["Propan",-42,"Flüssiggas (Campingkocher)"],["Butan",-1,"Flüssiggas (Feuerzeug)"],["Pentan",36,"Lösemittel"],["Hexan",69,"Lösemittel, Extraktion von Ölen"],["Heptan",98,"Bestandteil von Benzin"],["Octan",126,"Benzin"],["Nonan",151,"Bestandteil von Diesel/Kerosin"],["Decan",174,"Diesel"]];
+function halb(n){if(n===1)return"CH₄";if(n===2)return"CH₃–CH₃";return"CH₃–"+Array(n-2).fill("CH₂").join("–")+"–CH₃";}
+function drawAlk(){const n=+$("#nR").value,[nm,T,u]=ALK[n-1];$("#nV").textContent=n;$("#nName").textContent=nm;$("#nF").textContent=`C${n>1?SUB(n):""}H${SUB(2*n+2)}`;$("#nT").textContent=`${String(T).replace("-","−")} °C`;$("#nH").textContent=halb(n);
+$("#nTxt").innerHTML=`Bei 20 °C <b>${T<20?"gasförmig":"flüssig"}</b>. Verwendung: ${u}. ${n>1?`Gegenüber ${ALK[n-2][0]} ist die Kette um eine CH₂-Gruppe länger: größere Berührungsfläche → stärkere van-der-Waals-Kräfte → höhere Siedetemperatur.`:"Kleinstes Alkan: nur sehr schwache van-der-Waals-Kräfte."}`;
+const s=$("#nSvg"),x0=50,y0=128,sc=0.4,bw=42,mu=css("--muted"),ink=css("--ink");let h=`<line x1="${x0}" y1="${y0}" x2="550" y2="${y0}" stroke="${mu}"/><text x="${x0-6}" y="${y0+4}" text-anchor="end" font-size="11" fill="${mu}">0 °C</text>
+<line x1="${x0}" y1="${y0-20*sc}" x2="550" y2="${y0-20*sc}" stroke="${css("--ochre")}" stroke-dasharray="3 4"/><text x="${x0+4}" y="${y0-20*sc-4}" font-size="11" fill="${css("--ochre")}">20 °C</text>`;
+ALK.forEach(([a,t],i)=>{const x=x0+10+i*49,y=t>=0?y0-t*sc:y0,hh=Math.abs(t)*sc,on=i===n-1;h+=`<rect x="${x}" y="${y}" width="${bw}" height="${hh}" rx="4" fill="${on?css("--teal"):css("--line")}"/><text x="${x+bw/2}" y="${t>=0?y-4:y+hh+13}" text-anchor="middle" font-size="11" fill="${on?ink:mu}" font-weight="${on?700:400}">${String(t).replace("-","−")}</text><text x="${x+bw/2}" y="226" text-anchor="middle" font-size="11" fill="${mu}">n=${i+1}</text>`;});
+const ey=y0-78*sc,ex=x0+10+2*49;h+=`<rect x="${ex}" y="${ey}" width="${bw}" height="${78*sc}" rx="4" fill="none" stroke="${css("--don")}" stroke-width="2" stroke-dasharray="4 3"/><text x="${ex+bw/2}" y="${ey-18}" text-anchor="middle" font-size="11.5" fill="${css("--don")}" font-weight="700">Ethanol 78 °C</text><text x="${ex+bw/2}" y="${ey-5}" text-anchor="middle" font-size="10.5" fill="${css("--don")}">(fast so schwer wie Propan)</text>`;
+s.innerHTML=h;}
+$("#nR").addEventListener("input",drawAlk);drawAlk();
+const LAD=[["Ethanol","CH₃–CH₂–OH",-1,"Ausgangspunkt: das C-Atom trägt eine OH-Gruppe. Ethanol entsteht durch Gärung (C₆H₁₂O₆ → 2 C₂H₅OH + 2 CO₂) oder Addition von Wasser an Ethen."],["Ethanal","CH₃–CHO",1,"Ethanol gibt Elektronen ab (Oxidation, −I → +I). Ethanal ist eine Zwischenstufe – es entsteht auch im Körper beim Alkoholabbau."],["Ethansäure","CH₃–COOH",3,"Essigsäuregärung: C₂H₅OH + O₂ → CH₃COOH + H₂O. Ethanol ist Elektronendonator, O₂ Elektronenakzeptor. Die neue Carboxygruppe ist ein <b>Protonendonator</b> – aus einem Redox-Produkt wird eine Säure."],["Kohlenstoff\u00ADdioxid","CO₂",4,"Endstation der Oxidation: Bei der Verbrennung wird jedes C-Atom bis +IV oxidiert. Mehr Elektronen kann Kohlenstoff nicht abgeben."]];
+function ladDraw(k){const h=$("#lad");h.innerHTML="";LAD.forEach(([n,f,o],i)=>h.append(el("button",{class:"rung",type:"button","aria-pressed":String(i===k),style:`min-height:${80+i*22}px`,on:{click:()=>ladDraw(i)}},[el("b",{},ROM[o]),el("span",{},n),el("div",{class:"small muted"},f)])));$("#ladTxt").innerHTML=`<b>${LAD[k][0]} (C: ${ROM[LAD[k][2]]})</b> – ${LAD[k][3]}`;}
+ladDraw(0);
+const SORT=[["CH₄ + Cl₂ → CH₃Cl + HCl","S","Ein H-Atom wird gegen ein Cl-Atom ausgetauscht."],["CH₂=CH₂ + Br₂ → CH₂Br–CH₂Br","A","Brom lagert sich an die Doppelbindung an – Bromwasser entfärbt sich."],["C₂H₆ → C₂H₄ + H₂","E","Wasserstoff wird abgespalten, eine Doppelbindung entsteht."],["C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O","V","Vollständige Verbrennung – zugleich eine Redoxreaktion: Kohlenstoff wird bis +IV oxidiert, Sauerstoff (0 → −II) reduziert."],["CH₂=CH₂ + H₂O → CH₃–CH₂–OH","A","Wasser lagert sich an: technische Herstellung von Ethanol."],["HC≡CH + 2 H₂ → CH₃–CH₃","A","Wasserstoff lagert sich an die Dreifachbindung an."],["C₂H₆ + Br₂ → C₂H₅Br + HBr","S","Austausch eines H-Atoms gegen ein Br-Atom (unter Lichteinfluss)."],["2 C₄H₁₀ + 9 O₂ → 8 CO + 10 H₂O","V","Unvollständige Verbrennung bei Sauerstoffmangel: giftiges Kohlenstoffmonooxid entsteht."]];
+const SN={S:"Substitution",A:"Addition",E:"Eliminierung",V:"Verbrennung"};let sortOk=0;
+SORT.forEach(([eq,k,ex])=>{const li=el("li",{},[el("span",{class:"eq"},eq)]);const row=el("span",{class:"chips",style:"display:inline-flex;margin:0"});const fb=el("div",{class:"small"});let done=false;
+Object.entries(SN).forEach(([c,l])=>row.append(el("button",{class:"chip",type:"button",on:{click:e=>{if(done)return;const ok=c===k;e.currentTarget.style.background=`var(${ok?"--okbg":"--donbg"})`;e.currentTarget.style.borderColor=`var(${ok?"--ok":"--don"})`;if(ok){done=true;sortOk++;$("#sortS").textContent=sortOk;fb.innerHTML=`<span style="color:var(--ok)">✓ ${l}:</span> ${ex}`;}else fb.innerHTML=`<span style="color:var(--don)">Noch nicht.</span> Achte darauf, ob Atome ausgetauscht, angelagert oder abgespalten werden.`;}}},l)));
+li.append(row,fb);$("#sort").append(li);});
+
+/* ---------- Tempo: Teilchensimulation ---------- */
+const cv=$("#cv"),cx=cv.getContext("2d");const W=560,H=300;
+let sim=null,run=false,prev=null,tZ="stueck",tK=false;
+chipRow($("#tZ"),[["stueck","Stück"],["griess","Grieß"],["pulver","Pulver"]],"stueck",v=>{tZ=v;resetSim();});
+chipRow($("#tK"),[[false,"ohne"],[true,"mit"]],false,v=>{tK=v;resetSim();});
+function labels(){$("#tTv").textContent=$("#tT").value+" °C";$("#tCv").textContent=["niedrig","mittel","hoch"][$("#tC").value-1];}
+["tT","tC"].forEach(i=>$("#"+i).addEventListener("input",()=>{labels();resetSim();}));
+function makeB(){const B=[],g=11;const add=(ox,oy,n,id)=>{for(let i=0;i<n;i++)for(let j=0;j<n;j++)B.push({x:ox+i*g,y:oy-j*g,gx:i,gy:j,c:id,on:true});};
+if(tZ==="stueck")add(W/2-38,H-14,8,0);else if(tZ==="griess"){[[50,0],[180,1],[310,2],[440,3]].forEach(([x,id])=>add(x,H-14,4,id));}
+else{for(let i=0;i<64;i++)B.push({x:22+(i%16)*34,y:H-14-Math.floor(i/16)*26,gx:0,gy:0,c:100+i,on:true});}return B;}
+function exposed(b,B){if(b.c>=100)return true;let nb=0;for(const o of B)if(o.on&&o.c===b.c&&Math.abs(o.gx-b.gx)+Math.abs(o.gy-b.gy)===1)nb++;return nb<4-(b.gy===0?1:0);}
+function resetSim(){run=false;const nA=[30,55,90][$("#tC").value-1];const T=+$("#tT").value;const v=3*Math.sqrt((T+273)/293);
+const A=[];for(let i=0;i<nA;i++){const a=Math.random()*Math.PI*2;A.push({x:20+Math.random()*(W-40),y:16+Math.random()*(H-110),vx:Math.cos(a)*v,vy:Math.sin(a)*v});}
+sim={A,B:makeB(),bub:[],fl:[],t:0,data:[[0,1]],T,p:1-Math.exp(-0.35*Math.pow(2,(T-20)/10)*(tK?3:1)),t50:null};drawSim();drawCT();}
+function step(){const s=sim;s.t+=0.1;for(const a of s.A){a.x+=a.vx;a.y+=a.vy;if(a.x<6||a.x>W-6)a.vx*=-1;if(a.y<6||a.y>H-6)a.vy*=-1;a.x=Math.max(6,Math.min(W-6,a.x));a.y=Math.max(6,Math.min(H-6,a.y));
+for(const b of s.B){if(!b.on)continue;const dx=a.x-b.x,dy=a.y-b.y;if(dx*dx+dy*dy<81){if(exposed(b,s.B)&&Math.random()<s.p){b.on=false;s.bub.push({x:b.x,y:b.y,r:3});s.fl.push({x:b.x,y:b.y,k:10});}a.vx*=-1;a.vy*=-1;a.x+=a.vx*2;a.y+=a.vy*2;break;}}}
+s.bub.forEach(b=>{b.y-=0.5;b.r+=.02});s.bub=s.bub.filter(b=>b.y>0);s.fl.forEach(f=>f.k-=0.35);s.fl=s.fl.filter(f=>f.k>0);
+const left=s.B.filter(b=>b.on).length/s.B.length;if(s.t50===null&&left<=.5)s.t50=s.t;if(Math.round(s.t*10)%5===0)s.data.push([s.t,left]);if(left===0||s.t>=800){s.data.push([s.t,left]);run=false;finish();}}
+function drawSim(){if(!sim)return;const dpr=window.devicePixelRatio||1;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr;}cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+cx.fillStyle=css("--akz");cx.globalAlpha=.08;cx.fillRect(0,0,W,H);cx.globalAlpha=1;
+for(const b of sim.B)if(b.on){cx.fillStyle=exposed(b,sim.B)?"#9aa0a6":"#6d7378";cx.fillRect(b.x-5,b.y-5,10,10);}
+cx.fillStyle=css("--don");for(const a of sim.A){cx.beginPath();cx.arc(a.x,a.y,4,0,7);cx.fill();}
+cx.strokeStyle=css("--akz");cx.lineWidth=1.5;for(const b of sim.bub){cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.stroke();}
+cx.strokeStyle="#f2c94c";cx.lineWidth=3;for(const f of sim.fl){cx.beginPath();cx.arc(f.x,f.y,14-f.k,0,7);cx.stroke();}
+cx.fillStyle=css("--ink");cx.font="13px system-ui,sans-serif";cx.fillText(`t = ${sim.t.toFixed(0)} Zeiteinheiten`,10,18);}
+function drawCT(){const s=$("#ct"),x0=44,y0=210,w=360,h=180,mu=css("--muted");let tmax=50;[sim&&sim.data,prev&&prev.data].forEach(d=>{if(d&&d.length)tmax=Math.max(tmax,Math.ceil(d[d.length-1][0]/50)*50);});
+const P=(d,inv)=>d.map(([t,v])=>`${(x0+t/tmax*w).toFixed(1)},${(y0-(inv?1-v:v)*h).toFixed(1)}`).join(" ");
+let g=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="${mu}"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h-6}" stroke="${mu}"/>
+<text x="${x0+w}" y="${y0+30}" text-anchor="end" font-size="12" fill="${mu}">Zeit t (Zeiteinheiten)</text><text x="14" y="${y0-h/2}" font-size="12" fill="${mu}" transform="rotate(-90 14 ${y0-h/2})" text-anchor="middle">Anteil</text>`;
+for(let t=0;t<=tmax;t+=tmax/4)g+=`<text x="${x0+t/tmax*w}" y="${y0+15}" text-anchor="middle" font-size="11" fill="${mu}">${t}</text>`;
+g+=`<text x="${x0-6}" y="${y0+4}" text-anchor="end" font-size="11" fill="${mu}">0</text><text x="${x0-6}" y="${y0-h+4}" text-anchor="end" font-size="11" fill="${mu}">100 %</text>`;
+if(prev){g+=`<polyline points="${P(prev.data)}" fill="none" stroke="${css("--don")}" stroke-width="2" stroke-dasharray="5 4" opacity=".6"/><polyline points="${P(prev.data,1)}" fill="none" stroke="${css("--akz")}" stroke-width="2" stroke-dasharray="5 4" opacity=".6"/>`;}
+if(sim){g+=`<polyline points="${P(sim.data)}" fill="none" stroke="${css("--don")}" stroke-width="3"/><polyline points="${P(sim.data,1)}" fill="none" stroke="${css("--akz")}" stroke-width="3"/>`;}
+s.innerHTML=g;}
+function desc(x){return `${x.T} °C, Konzentration ${x.c}, ${x.z}, ${x.k?"mit":"ohne"} Katalysator`;}
+function finish(){const cur={T:sim.T,c:["niedrig","mittel","hoch"][$("#tC").value-1],z:{stueck:"Stück",griess:"Grieß",pulver:"Pulver"}[tZ],k:tK,t:sim.t,t50:sim.t50,done:sim.B.every(b=>!b.on),data:sim.data};
+let m=cur.done?`<b>Vollständiger Umsatz nach ${cur.t.toFixed(0)} Zeiteinheiten</b>, Hälfte umgesetzt nach ${cur.t50.toFixed(0)} (${desc(cur)}).`:`<b>Nach ${cur.t.toFixed(0)} Zeiteinheiten abgebrochen</b> (${desc(cur)}).`;
+if(prev&&prev.t50&&cur.t50){const f=prev.t50/cur.t50;m+=` Vorher war die Hälfte nach ${prev.t50.toFixed(0)} Zeiteinheiten umgesetzt (${desc(prev)}). Die Reaktion lief jetzt ${f>1.1?`etwa ${f.toFixed(1).replace(".",",")}-mal schneller`:f<0.9?`etwa ${(1/f).toFixed(1).replace(".",",")}-mal langsamer`:"ungefähr gleich schnell"}.`;}
+m+=` <br><span class="muted">Beachte: Die Kurven sind am Anfang am steilsten und enden beim selben Endwert – nur der Zeitpunkt ändert sich.</span>`;$("#tTxt").innerHTML=m;sim.meta=cur;}
+let raf=0,last=0;function loop(ts){if(!run)return;if(ts-last>30){for(let k=0;k<6;k++)if(run)step();drawSim();drawCT();last=ts;}raf=requestAnimationFrame(loop);}
+$("#tGo").addEventListener("click",()=>{if(sim&&sim.meta)prev=sim.meta;resetSim();run=true;$("#tTxt").innerHTML="Läuft … Beobachte: Nur graue Teilchen am Rand (hell) können reagieren.";raf=requestAnimationFrame(loop);});
+$("#tStop").addEventListener("click",()=>{run=false;});
+labels();resetSim();
+
+/* Haber-Bosch */
+function drawHB(){const s=$("#hb"),ink=css("--ink"),mu=css("--muted");const box=(x,y,w,h,t1,t2,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${c}" stroke="${mu}"/><text x="${x+w/2}" y="${y+h/2-3}" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}">${t1}</text><text x="${x+w/2}" y="${y+h/2+14}" text-anchor="middle" font-size="11" fill="${mu}">${t2}</text>`;
+s.innerHTML=`<defs><marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="${mu}"/></marker></defs>
+${box(10,30,120,56,"N₂ + H₂","aus Luft und Erdgas",css("--chip"))}${box(160,30,120,56,"Verdichter","≈ 200 bar",css("--chip"))}${box(310,30,120,56,"Wärmetauscher","Gegenstrom",css("--ochrebg"))}${box(430,110,120,70,"Reaktor","400–500 °C, Fe-Kat.",css("--donbg"))}${box(250,190,130,56,"Kühler","NH₃ wird flüssig",css("--akzbg"))}${box(40,190,130,56,"NH₃ (flüssig)","zu Dünger",css("--okbg"))}
+<g fill="none" stroke="${css("--teal")}" stroke-width="3" marker-end="url(#hm)"><path d="M130 58 H158"/><path d="M280 58 H308"/><path d="M430 58 H490 V108"/><path d="M490 180 V218 H382"/><path d="M250 218 H172"/></g><g fill="none" stroke="#ffffff" stroke-width="2" opacity=".7"><path d="M130 58 H150" class="flow"/><path d="M280 58 H300" class="flow"/><path d="M430 58 H490 V100" class="flow"/><path d="M490 180 V218 H390" class="flow"/><path d="M250 218 H180" class="flow"/></g>
+<path d="M315 190 V140 H220 V90" fill="none" stroke="${css("--ochre")}" stroke-width="3" marker-end="url(#hm)"/><path d="M315 190 V140 H220 V96" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7" class="flow"/>
+<text x="20" y="132" font-size="11.5" fill="${css("--ochre")}" font-weight="700">Kreislauf: ≈ 85 % des Gases</text><text x="20" y="147" font-size="11.5" fill="${css("--ochre")}" font-weight="700">reagiert nicht und läuft zurück</text>`;
+const R=[["N₂","<b>N₂ ist Elektronenakzeptor</b> (Oxidationsmittel): N wird von 0 auf −III reduziert."],["H₂","<b>H₂ ist Elektronendonator</b> (Reduktionsmittel): H wird von 0 auf +I oxidiert."],["NH₃","<b>NH₃</b> entsteht durch Elektronenübergang – und reagiert danach selbst als <b>Protonenakzeptor</b>, z. B. mit Wasser oder Chlorwasserstoff."],["Fe-Katalysator","Der <b>Katalysator</b> senkt die Aktivierungsenergie. Ohne ihn wäre die Reaktion bei 400–500 °C viel zu langsam. Er wird nicht verbraucht."],["200 bar","<b>Hoher Druck:</b> Aus 4 Gasmolekülen (1 N₂ + 3 H₂) werden 2 NH₃-Moleküle. Das Gasvolumen halbiert sich – hoher Druck begünstigt deshalb die Bildung von Ammoniak. Warum Temperatur und Druck ein Kompromiss sind, lernst du in Klasse 11."]];
+chipRow($("#hbR"),R.map((r,i)=>[i,r[0]]),-1,v=>{$("#hbTxt").innerHTML=R[v][1];});}
+drawHB();
+
+/* ---------- Selbstcheck ---------- */
+const QZ=[["In NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ ist der Protonendonator …",["NH₃","H₂O","NH₄⁺","OH⁻"],1,"Wasser gibt ein Proton an Ammoniak ab und wird zu OH⁻. Hier ist Wasser also die Brønsted-Säure."],
+["Ein Ampholyt ist …",["ein Teilchen, das je nach Partner Protonen abgeben oder aufnehmen kann","ein Stoff, der gleichzeitig sauer und basisch ist","ein Salz aus einer Säure und einer Base","ein Katalysator für Säure-Base-Reaktionen"],0,"Das Paradebeispiel ist Wasser: gegenüber HCl Base, gegenüber NH₃ Säure."],
+["Warum ist HCl(g) + NH₃(g) → NH₄Cl nur nach Brønsted eine Säure-Base-Reaktion?",["Weil Brønsted auf der Teilchenebene den Protonenübergang betrachtet – Wasser und OH⁻ sind nicht nötig","Weil Ammoniumchlorid ein Salz ist","Weil die Reaktion exotherm ist","Weil Arrhenius nur Metalle betrachtet"],0,"Arrhenius definiert Säuren und Basen als Stoffe in wässriger Lösung. Hier reagieren Gase ohne Wasser."],
+["Die Oxidationszahl von Schwefel in SO₄²⁻ ist …",["+IV","+VI","−II","+II"],1,"x + 4·(−II) = −2 → x = +VI"],
+["Zink taucht in Kupfer(II)-sulfat-Lösung. Das Oxidationsmittel ist …",["Zn","Cu²⁺","SO₄²⁻","Zn²⁺"],1,"Cu²⁺-Ionen nehmen die Elektronen des Zinks auf (Elektronenakzeptor) und werden selbst reduziert."],
+["Im Daniell-Element ist der Minuspol …",["die Zinkelektrode","die Kupferelektrode","die Salzbrücke","die LED"],0,"Zink ist unedler, gibt Elektronen ab (Oxidation). Diese Elektronen machen die Zinkelektrode zum Minuspol."],
+["Ethanol siedet bei 78 °C, Propan bei −42 °C. Hauptgrund:",["Wasserstoffbrücken zwischen den Ethanol-Molekülen","die viel größere Masse von Ethanol","Ethanol besteht aus Ionen","Propan besitzt eine Doppelbindung"],0,"Die polare Hydroxygruppe ermöglicht Wasserstoffbrücken. Die Massen sind fast gleich (46 vs. 44 g/mol)."],
+["Bromwasser entfärbt sich schnell. Das weist hin auf …",["eine C–C-Mehrfachbindung","ein Alkan","eine Hydroxygruppe","eine Carboxygruppe"],0,"Brom lagert sich an die Mehrfachbindung an (Addition) – das braune Brom wird verbraucht."],
+["CH₄ + Cl₂ → CH₃Cl + HCl ist eine …",["Substitution","Addition","Eliminierung","Neutralisation"],0,"Ein H-Atom wird gegen ein Cl-Atom ausgetauscht."],
+["Ein Katalysator …",["senkt die Aktivierungsenergie und wird nicht verbraucht","liefert zusätzliche Energie","erhöht die Menge des Endprodukts","wird bei der Reaktion verbraucht"],0,"Er eröffnet einen Reaktionsweg mit niedrigerer Aktivierungsenergie. Die Reaktion wird schneller, die Endkonzentration ändert sich nicht."],
+["Bei der Ammoniaksynthese (N₂ + 3 H₂ ⇌ 2 NH₃) ist N₂ …",["Elektronenakzeptor","Elektronendonator","Protonendonator","Katalysator"],0,"N wird von 0 auf −III reduziert: N₂ nimmt Elektronen auf."],
+["Ethansäure reagiert mit Magnesium unter Bildung von Wasserstoff. Das ist …",["eine Redoxreaktion: Mg gibt Elektronen an H⁺ der Säure ab","ein reiner Protonenübergang","eine Addition","eine Eliminierung"],0,"Mg: 0 → +II (oxidiert), H: +I → 0 (reduziert). Die Säure liefert die H⁺-Ionen, aber übertragen werden Elektronen."]];
+let qOk=0;
+function quiz(){const h=$("#quiz");h.innerHTML="";qOk=0;$("#qS").textContent=`0 / ${QZ.length}`;
+QZ.forEach(([q,opts,r,ex],i)=>{const d=el("div",{class:"q"},[el("b",{},`${i+1}. ${q}`)]);const ol=el("ol");const fb=el("div");let first=true,done=false;
+opts.map((o,k)=>[o,k]).sort(()=>Math.random()-.5).forEach(([o,k])=>ol.append(el("li",{},el("button",{class:"o",type:"button",on:{click:e=>{if(done)return;const ok=k===r;e.currentTarget.classList.add(ok?"r":"w");
+if(ok){done=true;if(first){qOk++;$("#qS").textContent=`${qOk} / ${QZ.length}`;}fb.innerHTML=`<div class="fb ok small"><b>Richtig.</b> ${ex}</div>`;}else{first=false;fb.innerHTML=`<div class="fb no small">Noch nicht – versuche es noch einmal.</div>`;}}}},o))));
+d.append(ol,fb);h.append(d);});}
+$("#qR").addEventListener("click",quiz);quiz();
+
+show();
+</script>
+</body></html>
