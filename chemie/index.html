@@ -6,18 +6,15 @@
    IDEA: ein Labor zum Ausprobieren – Teilchen antippen, Elektronen fließen lassen, Reaktionen beschleunigen
    PICTURE: Donator (rot) gibt, Akzeptor (blau) nimmt – überall dieselbe Farbsprache
    COLOUR and TYPE: Petrol als Leitfarbe, Rot = Donator, Blau = Akzeptor, Ocker = Energie; Systemschrift, keine externen Ressourcen */
-:root{color-scheme:light dark;
---bg:light-dark(#f4f7f7,#101718);--paper:light-dark(#ffffff,#172022);--ink:light-dark(#14211f,#e4eceb);--muted:light-dark(#4f625f,#9fb1ae);
---line:light-dark(#cbd8d6,#2e3c3e);--teal:light-dark(#0e6e78,#6fc6cf);--tealbg:light-dark(#e3f2f3,#163033);
---don:light-dark(#b3362c,#f08a7e);--donbg:light-dark(#f8e5e2,#3a2220);--akz:light-dark(#1f5f99,#86b9ea);--akzbg:light-dark(#e3eef8,#182a3b);
---ochre:light-dark(#9a6414,#e7b45c);--ochrebg:light-dark(#fbf1dd,#352a15);--ok:light-dark(#2f7a3d,#7cc48a);--okbg:light-dark(#e3f1e3,#1f3424);
---head:light-dark(#0b3d43,#08262a);--chip:light-dark(#eef3f2,#202b2d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f4f7f7;--paper:#ffffff;--ink:#14211f;--muted:#4f625f;--line:#cbd8d6;--teal:#0e6e78;--tealbg:#e3f2f3;--don:#b3362c;--donbg:#f8e5e2;--akz:#1f5f99;--akzbg:#e3eef8;--ochre:#9a6414;--ochrebg:#fbf1dd;--ok:#2f7a3d;--okbg:#e3f1e3;--head:#0b3d43;--chip:#eef3f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101718;--paper:#172022;--ink:#e4eceb;--muted:#9fb1ae;--line:#2e3c3e;--teal:#6fc6cf;--tealbg:#163033;--don:#f08a7e;--donbg:#3a2220;--akz:#86b9ea;--akzbg:#182a3b;--ochre:#e7b45c;--ochrebg:#352a15;--ok:#7cc48a;--okbg:#1f3424;--head:#08262a;--chip:#202b2d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101718;--paper:#172022;--ink:#e4eceb;--muted:#9fb1ae;--line:#2e3c3e;--teal:#6fc6cf;--tealbg:#163033;--don:#f08a7e;--donbg:#3a2220;--akz:#86b9ea;--akzbg:#182a3b;--ochre:#e7b45c;--ochrebg:#352a15;--ok:#7cc48a;--okbg:#1f3424;--head:#08262a;--chip:#202b2d}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 a{color:var(--akz)}
 h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0 0 .45em}
-h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(22px,2.6vw,30px)}h3{font-size:18px}
+h1{font-size:48px;font-size:clamp(30px,5vw,48px)}h2{font-size:30px;font-size:clamp(22px,2.6vw,30px)}h3{font-size:18px}
 p{margin:0 0 .7em}
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
@@ -91,7 +88,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .volt{font-size:34px;font-weight:800;color:var(--teal)}
 select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 /* OZ */
-.ozf{font-size:clamp(36px,6vw,56px);font-weight:700;text-align:center;margin:12px 0;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace}
+.ozf{font-size:56px;font-size:clamp(36px,6vw,56px);font-weight:700;text-align:center;margin:12px 0;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace}
 .ozf mark{background:var(--ochrebg);color:var(--ochre);border-radius:8px;padding:0 6px}
 .ozb{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .ozb button{padding:10px 0;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-weight:700;cursor:pointer}
@@ -305,6 +302,8 @@ footer{color:var(--muted);font-size:14px}
 </main>
 <footer class="band"><div class="wrap">Geben &amp; Nehmen · Lernumgebung Chemie Klasse 10 (Donator-Akzeptor-Prinzip, Kohlenstoffverbindungen, Verlauf chemischer Reaktionen) · ohne Tracking, ohne Cookies, ohne externe Ressourcen · Zahlenwerte gerundet, Teilchensimulation stark vereinfacht · <a href="../">zur Geografie-Lernumgebung „Kippt das System?“</a></div></footer>
 
+<script>function __o(e){return e||{classList:{add:function(){},remove:function(){},toggle:function(){}},setAttribute:function(){},addEventListener:function(){},style:{}}}function __fe(a){var o={};a.forEach(function(p){o[p[0]]=p[1]});return o}</script>
+<script>(function(){var d=document.createElement("div");d.style.cssText="display:flex;flex-direction:column;row-gap:1px;position:absolute";d.appendChild(document.createElement("div"));d.appendChild(document.createElement("div"));document.documentElement.appendChild(d);var ok=d.scrollHeight===1;d.parentNode.removeChild(d);if(ok)return;function fix(){var all=document.querySelectorAll("body *");for(var i=0;i<all.length;i++){var el=all[i],cs=getComputedStyle(el);if(cs.display.indexOf("flex")<0)continue;var g=parseFloat(cs.columnGap||cs.gridColumnGap)||0;if(!g||el.__gf)continue;el.__gf=1;for(var c=el.firstElementChild;c;c=c.nextElementSibling){c.style.marginRight=g+"px";c.style.marginBottom=(parseFloat(cs.rowGap||cs.gridRowGap)||g)+"px"}}}document.addEventListener("DOMContentLoaded",fix);if(window.MutationObserver)new MutationObserver(function(){clearTimeout(fix.t);fix.t=setTimeout(fix,60)}).observe(document.documentElement,{childList:true,subtree:true})})();</script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);

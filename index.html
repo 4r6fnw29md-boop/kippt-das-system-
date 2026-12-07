@@ -7,19 +7,17 @@
    PICTURE: das Wirkungsgefüge selbst, groß, verschiebbar, mit wandernden ↑/↓-Signalen
    COLOUR and TYPE: Waldgrün, Ozeanblau, Rost für den Menschen; Systemschrift (keine externen Fonts)
    LAYOUT: Kopfband mit Navigation, darunter Werkbank: Grafik links, Werkzeugleiste rechts, unter 900px gestapelt */
-:root{color-scheme:light dark;
---bg:light-dark(#f6f6f1,#121814);--paper:light-dark(#ffffff,#1a221d);--ink:light-dark(#15231b,#e6ece7);--muted:light-dark(#53625a,#a2b0a7);
---line:light-dark(#cdd6cf,#334038);--forest:light-dark(#2f6b3a,#7cc48a);--forestbg:light-dark(#e3f1e3,#1f3424);
---sea:light-dark(#1f5f99,#7fb3e6);--seabg:light-dark(#e3eef8,#18293a);--rust:light-dark(#b3362c,#ec8c80);--rustbg:light-dark(#f8e5e2,#3a2220);
---ochre:light-dark(#b7781a,#e7b45c);--ochrebg:light-dark(#fbf1dd,#352a15);--node:light-dark(#f7f7f2,#202923);--head:light-dark(#173a20,#0d1a11)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f6f6f1;--paper:#ffffff;--ink:#15231b;--muted:#53625a;--line:#cdd6cf;--forest:#2f6b3a;--forestbg:#e3f1e3;--sea:#1f5f99;--seabg:#e3eef8;--rust:#b3362c;--rustbg:#f8e5e2;--ochre:#b7781a;--ochrebg:#fbf1dd;--node:#f7f7f2;--head:#173a20;--ld0:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121814;--paper:#1a221d;--ink:#e6ece7;--muted:#a2b0a7;--line:#334038;--forest:#7cc48a;--forestbg:#1f3424;--sea:#7fb3e6;--seabg:#18293a;--rust:#ec8c80;--rustbg:#3a2220;--ochre:#e7b45c;--ochrebg:#352a15;--node:#202923;--head:#0d1a11;--ld0:#0d1a11}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121814;--paper:#1a221d;--ink:#e6ece7;--muted:#a2b0a7;--line:#334038;--forest:#7cc48a;--forestbg:#1f3424;--sea:#7fb3e6;--seabg:#18293a;--rust:#ec8c80;--rustbg:#3a2220;--ochre:#e7b45c;--ochrebg:#352a15;--node:#202923;--head:#0d1a11;--ld0:#0d1a11}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 a{color:var(--sea)}
 h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0 0 .4em}
-h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(22px,2.6vw,30px)}h3{font-size:18px}
+h1{font-size:50px;font-size:clamp(32px,5vw,50px)}h2{font-size:30px;font-size:clamp(22px,2.6vw,30px)}h3{font-size:18px}
 p{margin:0 0 .7em}
-.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.band{padding:30px 16px;padding:clamp(20px,3vw,40px) max(4vw,16px)}
 .wrap{max-width:1280px;margin:0 auto}
 header{background:var(--head);color:#eef4ef}
 header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
@@ -43,7 +41,7 @@ section[data-view]{display:none}section[data-view].on{display:block}
 button,select,input,textarea{font:inherit;color:inherit}
 .btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-weight:600}
 .btn:hover{border-color:var(--forest)}
-.btn[aria-pressed=true],.btn.pri{background:var(--forest);border-color:var(--forest);color:light-dark(#fff,#0d1a11)}
+.btn[aria-pressed=true],.btn.pri{background:var(--forest);border-color:var(--forest);color:var(--ld0)}
 .btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
 .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
 .casebtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 14px;line-height:1.25}
@@ -113,7 +111,7 @@ textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;
 .fcard .fb{margin-top:10px;font-size:14px;display:none}.fcard.done .fb{display:block}
 .fb b.ok{color:var(--forest)}.fb b.no{color:var(--rust)}
 .matrix td,.matrix th{padding:8px 6px}.matrix select{min-height:40px;padding:4px 6px}
-.res{display:grid;gap:8px;margin-top:12px}.res .bar{height:28px;border-radius:8px;background:var(--forest);color:light-dark(#fff,#0d1a11);font-weight:700;padding:3px 10px;white-space:nowrap;min-width:fit-content}
+.res{display:grid;gap:8px;margin-top:12px}.res .bar{height:28px;border-radius:8px;background:var(--forest);color:var(--ld0);font-weight:700;padding:3px 10px;white-space:nowrap;min-width:fit-content}
 footer{background:var(--head);color:#c4d6c8;font-size:14px}footer a{color:#cfe6d4}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
 @media(max-width:600px){table{font-size:13px}.cases{display:grid;grid-template-columns:1fr 1fr}.casebtn small{display:none}}
@@ -251,6 +249,8 @@ footer{background:var(--head);color:#c4d6c8;font-size:14px}footer a{color:#cfe6d
 </main>
 <footer class="band"><div class="wrap">Kippt das System? · Lernumgebung zum Lernbereich „Klimawandel und Geoökosysteme“ (Geografie, Qualifikationsphase, erhöhtes Anforderungsniveau) · ohne Tracking, ohne Cookies, ohne externe Ressourcen</div></footer>
 
+<script>function __o(e){return e||{classList:{add:function(){},remove:function(){},toggle:function(){}},setAttribute:function(){},addEventListener:function(){},style:{}}}function __fe(a){var o={};a.forEach(function(p){o[p[0]]=p[1]});return o}</script>
+<script>(function(){var d=document.createElement("div");d.style.cssText="display:flex;flex-direction:column;row-gap:1px;position:absolute";d.appendChild(document.createElement("div"));d.appendChild(document.createElement("div"));document.documentElement.appendChild(d);var ok=d.scrollHeight===1;d.parentNode.removeChild(d);if(ok)return;function fix(){var all=document.querySelectorAll("body *");for(var i=0;i<all.length;i++){var el=all[i],cs=getComputedStyle(el);if(cs.display.indexOf("flex")<0)continue;var g=parseFloat(cs.columnGap||cs.gridColumnGap)||0;if(!g||el.__gf)continue;el.__gf=1;for(var c=el.firstElementChild;c;c=c.nextElementSibling){c.style.marginRight=g+"px";c.style.marginBottom=(parseFloat(cs.rowGap||cs.gridRowGap)||g)+"px"}}}document.addEventListener("DOMContentLoaded",fix);if(window.MutationObserver)new MutationObserver(function(){clearTimeout(fix.t);fix.t=setTimeout(fix,60)}).observe(document.documentElement,{childList:true,subtree:true})})();</script>
 <script>
 const POS={"a1":[1,4],"a2":[3,3],"a3":[4,2],"a4":[3,2],"a5":[2,3],"a6":[2,2],"a7":[1,2],"a8":[0,2],"a9":[1,3],"a10":[0,3],"a11":[4,1],"a12":[1,0],"a13":[2,1],"a14":[0,1],"a15":[3,0],"a16":[3,1],"b1":[3,1],"b2":[2,1],"b3":[2,0],"b4":[1,1],"b5":[2,2],"b6":[3,2],"b7":[2,3],"b8":[1,2],"b9":[4,3],"b11":[4,2],"b10":[4,4],"b12":[4,1],"b13":[3,0],"b14":[0,2],"b15":[0,1],"b16":[0,0],"b17":[3,3],"b18":[3,4],"c0":[3,2],"c1":[4,1],"c2":[4,4],"c3":[4,3],"c4":[3,4],"c5":[1,2],"c6":[0,3],"c7":[0,4],"c8":[1,4],"c9":[0,2],"c10":[3,3],"c11":[2,2],"c12":[2,1],"c13":[3,1],"c14":[3,0],"c15":[2,0],"c16":[1,0],"c17":[1,1],"c19":[0,1],"d1":[3,2],"d5":[3,1],"d3":[2,0],"d4":[1,1],"d2":[1,0],"d6":[3,0],"d7":[4,0],"d8":[1,2],"d9":[2,3],"d10":[4,1],"d11":[1,3],"d12":[4,4],"d13":[3,4],"d14":[4,3],"d15":[3,3],"d16":[4,2],"d17":[2,2]};
 
@@ -749,7 +749,7 @@ const GF = {
  },
  graph(F, o = {}){
   const W = o.w || F.w || 1200, H = o.h || 700;
-  const byId = Object.fromEntries(F.nodes.map(n => [n.id, n]));
+  const byId = __fe(F.nodes.map(n => [n.id, n]));
   const pos = id => GF.pos(byId[id]);
   const edges = o.noEdges ? "" : F.edges.map((e, i) => GF.edgeSVG(F, e, i, pos)).join("");
   return `<svg class="gf" viewBox="0 0 ${W} ${H}" role="img" aria-label="${GF.esc(o.label || "Wirkungsgefüge " + (F.kurz || ""))}">${GF.defs()}<g class="edges">${edges}</g><g class="nodes">${F.nodes.map(n => GF.nodeSVG(n)).join("")}</g></svg>`;
@@ -800,14 +800,14 @@ addEventListener("hashchange", show); show();
 function svgPoint(svg, ev){ const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 function makeDraggable(host, getNode, onMove, onClick){
  let drag = null;
- host.addEventListener("pointerdown", ev => {
+ host.addEventListener(window.PointerEvent?"pointerdown":"mousedown", ev => {
   const g = ev.target.closest(".nd"); if (!g) return;
   const svg = host.querySelector("svg"), n = getNode(g.dataset.id); if (!n) return;
   const p = svgPoint(svg, ev), [x, y] = GF.pos(n);
   drag = {n, dx: p.x - x, dy: p.y - y, moved: false, id: g.dataset.id, sx: ev.clientX, sy: ev.clientY, svg};
   try { host.setPointerCapture(ev.pointerId); } catch (e) {}
  });
- host.addEventListener("pointermove", ev => {
+ host.addEventListener(window.PointerEvent?"pointermove":"mousemove", ev => {
   if (!drag) return;
   if (!drag.moved && Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) < 5) return;
   if (onMove === null) return;
@@ -818,17 +818,17 @@ function makeDraggable(host, getNode, onMove, onClick){
   onMove(drag.n);
  });
  const end = () => { if (drag && !drag.moved && onClick) onClick(drag.id); drag = null; };
- host.addEventListener("pointerup", end); host.addEventListener("pointercancel", () => drag = null);
+ host.addEventListener(window.PointerEvent?"pointerup":"mouseup", end); host.addEventListener(window.PointerEvent?"pointercancel":"mouseleave", () => drag = null);
 }
 // Kanten eines Knotens neu zeichnen, ohne alles neu aufzubauen
 function redrawEdges(host, F){
- const byId = Object.fromEntries(F.nodes.map(n => [n.id, n]));
+ const byId = __fe(F.nodes.map(n => [n.id, n]));
  host.querySelector(".edges").innerHTML = F.edges.map((e, i) => GF.edgeSVG(F, e, i, id => GF.pos(byId[id]))).join("");
 }
 function moveNodeEl(host, n){
  const g = host.querySelector(`.nd[data-id="${n.id}"]`); if (!g) return;
  const cls = g.getAttribute("class"); g.outerHTML = GF.nodeSVG(n);
- host.querySelector(`.nd[data-id="${n.id}"]`)?.setAttribute("class", cls);
+ __o(host.querySelector(`.nd[data-id="${n.id}"]`)).setAttribute("class", cls);
 }
 
 /* ---------- 1 Fallräume ---------- */
@@ -901,16 +901,16 @@ function applyMarks(){
  const st = $("#stage");
  st.querySelectorAll(".nd").forEach(g => { g.classList.toggle("sel", sel && sel.kind === "n" && sel.n.id === g.dataset.id); g.querySelector(".badge").innerHTML = ""; g.classList.remove("dim"); });
  st.querySelectorAll(".ed").forEach(g => { g.classList.remove("sel", "act", "dim"); });
- if (sel && sel.kind === "e") st.querySelector(`.ed[data-i="${sel.i}"]`)?.classList.add("sel");
+ if (sel && sel.kind === "e") __o(st.querySelector(`.ed[data-i="${sel.i}"]`)).classList.add("sel");
  if (spHL) {
   st.querySelectorAll(".nd").forEach(g => g.classList.toggle("dim", !spHL.nodes.includes(g.dataset.id)));
   st.querySelectorAll(".ed").forEach(g => g.classList.toggle("dim", !spHL.edges.includes(+g.dataset.i)));
-  spHL.edges.forEach(i => st.querySelector(`.ed[data-i="${i}"]`)?.classList.add("sel"));
+  spHL.edges.forEach(i => __o(st.querySelector(`.ed[data-i="${i}"]`)).classList.add("sel"));
  }
  if (loopHL) {
   st.querySelectorAll(".nd").forEach(g => g.classList.toggle("dim", !loopHL.nodes.includes(g.dataset.id)));
   st.querySelectorAll(".ed").forEach(g => g.classList.toggle("dim", !loopHL.edges.includes(+g.dataset.i)));
-  loopHL.edges.forEach(i => st.querySelector(`.ed[data-i="${i}"]`)?.classList.add("sel"));
+  loopHL.edges.forEach(i => __o(st.querySelector(`.ed[data-i="${i}"]`)).classList.add("sel"));
  }
  if (sim) {
   Object.entries(sim.sign).forEach(([id, s]) => {
@@ -918,7 +918,7 @@ function applyMarks(){
    const cls = s === 1 ? "up" : s === -1 ? "dn" : s === "±" ? "pm" : "q0", sym = s === 1 ? "↑" : s === -1 ? "↓" : s === "±" ? "±" : "?";
    st.querySelector(`.nd[data-id="${id}"] .badge`).innerHTML = `<g class="${cls}"><circle cx="${x + GF.BW / 2 - 6}" cy="${y - GF.BH / 2 + 2}" r="14"/><text x="${x + GF.BW / 2 - 6}" y="${y - GF.BH / 2 + 8}" text-anchor="middle">${sym}</text></g>`;
   });
-  sim.lastEdges.forEach(i => st.querySelector(`.ed[data-i="${i}"]`)?.classList.add("act"));
+  sim.lastEdges.forEach(i => __o(st.querySelector(`.ed[data-i="${i}"]`)).classList.add("act"));
  }
 }
 makeDraggable($("#stage"), id => cur.nodes.find(n => n.id === id), n => { moveNodeEl($("#stage"), n); redrawEdges($("#stage"), cur); applyMarks(); },
@@ -1018,7 +1018,7 @@ $("#wsTpl").insertAdjacentHTML("beforeend", FAELLE.map(F => `<option value="${F.
 const snap = () => { hist.push(JSON.stringify({n: W.nodes, e: W.edges})); if (hist.length > 50) hist.shift(); };
 function wsDraw(){
  $("#wsStage").innerHTML = GF.graph(W, {w: 1200, h: 700, label: "Eigenes Wirkungsgefüge"});
- if (linkFrom) $("#wsStage").querySelector(`.nd[data-id="${linkFrom}"]`)?.classList.add("sel");
+ if (linkFrom) __o($("#wsStage").querySelector(`.nd[data-id="${linkFrom}"]`)).classList.add("sel");
  if (!W.nodes.length) $("#wsStage svg").insertAdjacentHTML("beforeend", `<text x="600" y="350" text-anchor="middle" style="fill:var(--muted);font-size:20px">Vorlage laden oder Karte hinzufügen</text>`);
  wsLoops();
 }
@@ -1085,7 +1085,7 @@ $("#wsCheck").onclick = () => {
  html += `<p class="note">Ein Wirkungsgefüge ist ein Modell. Abweichungen sind erlaubt, wenn Sie sie begründen.</p>`;
  r.innerHTML = html;
  let k = 0;
- $("#wsTip")?.addEventListener("click", () => { const m = missing[k++ % missing.length]; $("#tipBox").innerHTML = `<div class="hint">Denken Sie über die Verbindung zwischen <b>${esc(flat(F.nodes.find(n => n.id === m.f).t))}</b> und <b>${esc(flat(F.nodes.find(n => n.id === m.to).t))}</b> nach.</div>`; });
+ __o($("#wsTip")).addEventListener("click", () => { const m = missing[k++ % missing.length]; $("#tipBox").innerHTML = `<div class="hint">Denken Sie über die Verbindung zwischen <b>${esc(flat(F.nodes.find(n => n.id === m.f).t))}</b> und <b>${esc(flat(F.nodes.find(n => n.id === m.to).t))}</b> nach.</div>`; });
 };
 const code = () => JSON.stringify({v: 1, vorlage: tplId, karten: W.nodes.map(n => ({id: n.id, t: n.t, y: n.y, x: Math.round(n.px), z: Math.round(n.py)})), pfeile: W.edges});
 $("#wsExport").onclick = () => { $("#wsCode").value = code(); $("#wsMsg").textContent = ""; };
